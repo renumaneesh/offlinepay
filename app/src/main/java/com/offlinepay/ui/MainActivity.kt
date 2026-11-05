@@ -85,7 +85,8 @@ class MainActivity : ComponentActivity() {
                             is Screen.Confirm -> {
                                 ConfirmationScreen(
                                     target = screen.target,
-                                    onProceedToPay = { confirmedTarget, isTrusted ->
+                                    repository = repository,
+                                    onProceedToPay = { confirmedTarget, isTrusted, riskAssessment ->
                                         val payee = when (confirmedTarget) {
                                             is PaymentTarget.UpiId -> confirmedTarget.vpa
                                             is PaymentTarget.MobileNumber -> "${confirmedTarget.contactName ?: "Contact"} (${confirmedTarget.number})"
@@ -96,16 +97,21 @@ class MainActivity : ComponentActivity() {
                                             repository.recordTransaction(
                                                 target = confirmedTarget,
                                                 amount = amt,
-                                                riskScore = 0.1f,
-                                                riskLevel = RiskLevel.LOW,
-                                                riskReasons = listOf("Payee format verified offline"),
+                                                riskScore = riskAssessment.riskScore,
+                                                riskLevel = riskAssessment.riskLevel,
+                                                riskReasons = riskAssessment.reasons,
                                                 handoffMode = "Dialer USSD (*99#)",
                                                 userConfirmed = true,
                                                 isTrusted = isTrusted
                                             )
                                         }
 
-                                        val msg = "Proceeding with ₹$amt to $payee (Recorded in History)"
+                                        val riskLabel = when (riskAssessment.riskLevel) {
+                                            RiskLevel.LOW -> "Low Risk"
+                                            RiskLevel.MEDIUM -> "Moderate Risk"
+                                            RiskLevel.HIGH -> "High Risk"
+                                        }
+                                        val msg = "Proceeding with ₹$amt to $payee [$riskLabel] (Recorded in History)"
                                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                                         currentScreen = Screen.Scan
                                     },

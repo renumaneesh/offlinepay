@@ -53,6 +53,10 @@
     <string name="proceed_to_pay">भुगतान के लिए आगे बढ़ें</string>
     <string name="cancel_payment">रद्द करें</string>
     <string name="payment_initiated_msg">भुगतान शुरू किया गया। डायलर से पूरा करें।</string>
+    <string name="high_risk_dialog_title">उच्च जोखिम चेतावनी</string>
+    <string name="high_risk_dialog_desc">इस भुगतान में गंभीर धोखाधड़ी या गेटवे जोखिम पाए गए हैं। कृपया आगे बढ़ने से पहले प्राप्तकर्ता को सत्यापित करें।</string>
+    <string name="proceed_anyway">फिर भी आगे बढ़ें</string>
+    <string name="ussd_limit_exceeded_warning">NPCI USSD (*99#) लेनदेन सीमा ₹5,000 है। ₹5,000 से अधिक के ऑफ़लाइन भुगतान अस्वीकार कर दिए जाएंगे।</string>
 
     <!-- Phase 3: History Screen -->
     <string name="history_title">भुगतान इतिहास</string>

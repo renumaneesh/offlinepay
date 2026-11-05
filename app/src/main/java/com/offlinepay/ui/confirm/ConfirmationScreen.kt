@@ -28,6 +28,8 @@ import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -40,6 +42,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +58,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinepay.R
+import com.offlinepay.data.local.entity.RiskLevel
+import com.offlinepay.domain.engine.FraudRiskEngine
 import com.offlinepay.domain.model.PaymentTarget
+import com.offlinepay.domain.model.RiskAssessment
+import com.offlinepay.domain.repository.PayeeMetrics
+import com.offlinepay.domain.repository.PaymentRepository
 import com.offlinepay.ui.components.DisplayRiskLevel
 import com.offlinepay.ui.components.RiskBanner
 import com.offlinepay.ui.theme.AccentCyan
@@ -65,6 +73,7 @@ import com.offlinepay.ui.theme.DarkSurfaceBorder
 import com.offlinepay.ui.theme.DarkSurfaceElevated
 import com.offlinepay.ui.theme.PrimaryBlue
 import com.offlinepay.ui.theme.RiskHigh
+import com.offlinepay.ui.theme.RiskHighContainer
 import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
@@ -77,7 +86,8 @@ private val AMOUNT_REGEX = Pattern.compile("^[0-9]+(\\.[0-9]{1,2})?$")
 @Composable
 fun ConfirmationScreen(
     target: PaymentTarget,
-    onProceedToPay: (PaymentTarget, Boolean) -> Unit,
+    repository: PaymentRepository? = null,
+    onProceedToPay: (PaymentTarget, Boolean, RiskAssessment) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -91,6 +101,18 @@ fun ConfirmationScreen(
         mutableStateOf(target.note ?: "")
     }
     var isTrustedPayee by remember { mutableStateOf(false) }
+    var payeeMetrics by remember { mutableStateOf<PayeeMetrics?>(null) }
+    var showHighRiskDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(target, repository) {
+        if (repository != null) {
+            val metrics = repository.getPayeeMetrics(target)
+            payeeMetrics = metrics
+            if (metrics.isTrusted) {
+                isTrustedPayee = true
+            }
+        }
+    }
 
     // Real-time amount validation
     val amountValidationResult by remember {
@@ -112,6 +134,20 @@ fun ConfirmationScreen(
                     }
                 }
             }
+        }
+    }
+
+    // Dynamic Real-time On-Device Fraud & Safety Evaluation
+    val currentAmountDouble = (amountValidationResult as? AmountValidation.Valid)?.amount?.toDouble()
+    val riskAssessment by remember(target, currentAmountDouble, enteredNoteText, isTrustedPayee, payeeMetrics) {
+        derivedStateOf {
+            FraudRiskEngine.evaluate(
+                target = target,
+                amount = currentAmountDouble,
+                note = enteredNoteText.trim().ifEmpty { null },
+                metrics = payeeMetrics,
+                isTrustedOverride = isTrustedPayee
+            )
         }
     }
 
@@ -422,11 +458,45 @@ fun ConfirmationScreen(
             }
         }
 
-        // 4. On-Device AI Fraud Risk Banner (Redesigned & Responsive)
+        // 4. On-Device AI Fraud Risk Banner (Dynamic Real-time Evaluation)
         RiskBanner(
-            riskLevel = DisplayRiskLevel.LOW,
-            reasons = emptyList()
+            riskLevel = when (riskAssessment.riskLevel) {
+                RiskLevel.LOW -> DisplayRiskLevel.LOW
+                RiskLevel.MEDIUM -> DisplayRiskLevel.MEDIUM
+                RiskLevel.HIGH -> DisplayRiskLevel.HIGH
+            },
+            reasons = riskAssessment.reasons
         )
+
+        // USSD ₹5,000 Limit Warning Banner
+        if (riskAssessment.isUssdLimitExceeded) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = RiskHigh.copy(alpha = 0.15f),
+                border = androidx.compose.foundation.BorderStroke(1.2.dp, RiskHigh)
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = RiskHigh,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(id = R.string.ussd_limit_exceeded_warning),
+                        color = RiskHigh,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 17.sp
+                    )
+                }
+            }
+        }
 
         // 5. Mark Payee as Trusted Toggle
         Surface(
@@ -500,13 +570,17 @@ fun ConfirmationScreen(
             Button(
                 onClick = {
                     if (amountValidationResult is AmountValidation.Valid) {
-                        val validAmount = (amountValidationResult as AmountValidation.Valid).amount
-                        val finalNote = enteredNoteText.trim().ifEmpty { null }
-                        val resolvedTarget = when (target) {
-                            is PaymentTarget.UpiId -> target.copy(amount = validAmount, note = finalNote)
-                            is PaymentTarget.MobileNumber -> target.copy(amount = validAmount, note = finalNote)
+                        if (riskAssessment.riskLevel == RiskLevel.HIGH) {
+                            showHighRiskDialog = true
+                        } else {
+                            val validAmount = (amountValidationResult as AmountValidation.Valid).amount
+                            val finalNote = enteredNoteText.trim().ifEmpty { null }
+                            val resolvedTarget = when (target) {
+                                is PaymentTarget.UpiId -> target.copy(amount = validAmount, note = finalNote)
+                                is PaymentTarget.MobileNumber -> target.copy(amount = validAmount, note = finalNote)
+                            }
+                            onProceedToPay(resolvedTarget, isTrustedPayee, riskAssessment)
                         }
-                        onProceedToPay(resolvedTarget, isTrustedPayee)
                     }
                 },
                 enabled = isProceedEnabled,
@@ -555,6 +629,85 @@ fun ConfirmationScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
     }
+
+    // High Risk Confirmation Dialog
+    if (showHighRiskDialog) {
+        AlertDialog(
+            onDismissRequest = { showHighRiskDialog = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = null,
+                    tint = RiskHigh,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(id = R.string.high_risk_dialog_title),
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(id = R.string.high_risk_dialog_desc),
+                        color = TextSecondary,
+                        fontSize = 14.sp
+                    )
+                    for (r in riskAssessment.reasons) {
+                        Text(
+                            text = "• $r",
+                            color = RiskHigh,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showHighRiskDialog = false
+                        val validAmount = (amountValidationResult as AmountValidation.Valid).amount
+                        val finalNote = enteredNoteText.trim().ifEmpty { null }
+                        val resolvedTarget = when (target) {
+                            is PaymentTarget.UpiId -> target.copy(amount = validAmount, note = finalNote)
+                            is PaymentTarget.MobileNumber -> target.copy(amount = validAmount, note = finalNote)
+                        }
+                        onProceedToPay(resolvedTarget, isTrustedPayee, riskAssessment)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = RiskHigh)
+                ) {
+                    Text(text = stringResource(id = R.string.proceed_anyway))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showHighRiskDialog = false }) {
+                    Text(text = stringResource(id = R.string.cancel_payment), color = TextSecondary)
+                }
+            },
+            containerColor = DarkSurface,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
+}
+
+@Composable
+fun ConfirmationScreen(
+    target: PaymentTarget,
+    onProceedToPay: (PaymentTarget, Boolean) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ConfirmationScreen(
+        target = target,
+        repository = null,
+        onProceedToPay = { confirmed, isTrusted, _ -> onProceedToPay(confirmed, isTrusted) },
+        onCancel = onCancel,
+        modifier = modifier
+    )
 }
 
 private sealed class AmountValidation {
