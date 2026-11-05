@@ -82,4 +82,33 @@
     <string name="dial_code_label">USSD డయల్ కోడ్</string>
     <string name="ussd_steps_header">ఇది మీ ఫోన్‌లో ఎలా పనిచేస్తుంది</string>
     <string name="launch_dialer_button">ఫోన్ డయలర్ తెరవండి</string>
+    <!-- Phase 6: Settings & Offline Preferences -->
+    <string name="settings_title">సెట్టింగ్‌లు</string>
+    <string name="settings_subtitle">ప్రాధాన్యతలు &amp; ఆఫ్‌లైన్ బ్యాంకింగ్ గైడ్</string>
+    <string name="language_section_title">భాష / Language / भाषा</string>
+    <string name="language_system">సిస్టమ్ డిఫాల్ట్</string>
+    <string name="language_en">English</string>
+    <string name="language_hi">हिन्दी (Hindi)</string>
+    <string name="language_te">తెలుగు (Telugu)</string>
+    <string name="sim_section_title">*99# కోసం ప్రాధాన్య బ్యాంక్ సిమ్</string>
+    <string name="sim_section_desc">మీ బ్యాంక్ ఖాతాతో లింక్ చేయబడిన సిమ్ కార్డ్‌ను ఎంచుకోండి. లింక్ చేయని సిమ్ నుండి డయల్ చేస్తే USSD చెల్లింపులు విఫలమవుతాయి.</string>
+    <string name="sim_always_ask">ఎల్లప్పుడూ అడగండి (సిస్టమ్ డిఫాల్ట్)</string>
+    <string name="sim_1">సిమ్ 1</string>
+    <string name="sim_2">సిమ్ 2</string>
+    <string name="data_section_title">డేటా &amp; గోప్యతా నిర్వహణ</string>
+    <string name="total_transactions_count">నమోదైన చెల్లింపులు</string>
+    <string name="export_history_button">చెల్లింపుల రికార్డులను ఎగుమతి చేయండి (CSV)</string>
+    <string name="export_history_empty">ఎగుమతి చేయడానికి లావాదేవీలు లేవు.</string>
+    <string name="clear_data_button">స్టోర్ చేసిన అన్ని రికార్డులను తొలగించండి</string>
+    <string name="faq_section_title">ఆఫ్‌లైన్ USSD బ్యాంకింగ్ గైడ్ &amp; FAQ</string>
+    <string name="faq_q1">*99# అంటే ఏమిటి?</string>
+    <string name="faq_a1">ఇది NPCI యొక్క నేషనల్ యూనిఫైడ్ USSD ప్లాట్‌ఫారమ్ (NUUP). ఇది మొబైల్ ఇంటర్నెట్ లేదా వై-ఫై అవసరం లేకుండా భారతదేశం అంతటా అన్ని GSM మొబైల్ ఫోన్‌లకు మొబైల్ బ్యాంకింగ్‌ను అందిస్తుంది.</string>
+    <string name="faq_q2">ఆఫ్‌లైన్ లావాదేవీ పరిమితి ఎంత?</string>
+    <string name="faq_a2">RBI/NPCI మార్గదర్శకాల ప్రకారం, USSD చెల్లింపులు ప్రతి లావాదేవీకి గరిష్టంగా ₹5,000 వరకు మాత్రమే అనుమతించబడతాయి.</string>
+    <string name="faq_q3">టెలికాం ఛార్జీలు ఏమిటి?</string>
+    <string name="faq_a3">TRAI ప్రతి సెషన్‌కు USSD రుసుమును ₹0.50 కి పరిమితం చేసింది. చాలా భారతీయ టెలికాం ఆపరేటర్లు దీనిని ఉచితంగా అందిస్తున్నాయి.</string>
+    <string name="faq_q4">ఆఫ్‌లైన్‌లో UPI పిన్ ఎలా సెట్ చేయాలి లేదా మార్చాలి?</string>
+    <string name="faq_a4">ఎప్పుడైనా ఆఫ్‌లైన్‌లో UPI పిన్ సెట్ చేయడానికి లేదా రీసెట్ చేయడానికి మీ బ్యాంక్ సిమ్ నుండి *99*7# డయల్ చేయండి.</string>
+    <string name="security_badge_title">100% జీరో-ఇంటర్నెట్ భద్రతా హామీ</string>
+    <string name="security_badge_desc">OfflinePay కి ఎలాంటి ఇంటర్నెట్ లేదా నెట్‌వర్క్ అనుమతులు లేవు. మీ వివరాలు ఎప్పుడూ ఈ ఫోన్ దాటి బయటకు వెళ్లలేవు.</string>
 </resources>

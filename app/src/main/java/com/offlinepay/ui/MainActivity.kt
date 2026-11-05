@@ -19,13 +19,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import com.offlinepay.OfflinePayApplication
 import com.offlinepay.data.local.entity.RiskLevel
 import com.offlinepay.domain.model.PaymentTarget
 import com.offlinepay.ui.confirm.ConfirmationScreen
 import com.offlinepay.ui.history.HistoryScreen
 import com.offlinepay.ui.scan.ScanScreen
+import com.offlinepay.ui.settings.SettingsScreen
 import com.offlinepay.ui.theme.OfflinePayTheme
+import com.offlinepay.util.LocaleHelper
 import com.offlinepay.util.UssdMmiBuilder
 import kotlinx.coroutines.launch
 
@@ -33,13 +36,22 @@ sealed class Screen {
     object Scan : Screen()
     data class Confirm(val target: PaymentTarget) : Screen()
     object History : Screen()
+    object Settings : Screen()
 }
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val repository = (application as OfflinePayApplication).container.paymentRepository
+        val container = (application as OfflinePayApplication).container
+        val repository = container.paymentRepository
+        val preferencesRepository = container.userPreferencesRepository
+
+        lifecycleScope.launch {
+            preferencesRepository.userPreferencesFlow.collect { prefs ->
+                LocaleHelper.applyLocale(this@MainActivity, prefs.languageCode)
+            }
+        }
 
         setContent {
             OfflinePayTheme {
@@ -53,7 +65,7 @@ class MainActivity : ComponentActivity() {
                     AnimatedContent(
                         targetState = currentScreen,
                         transitionSpec = {
-                            if (targetState is Screen.Confirm || targetState is Screen.History) {
+                            if (targetState is Screen.Confirm || targetState is Screen.History || targetState is Screen.Settings) {
                                 (slideInHorizontally { width -> width } + fadeIn()).togetherWith(
                                     slideOutHorizontally { width -> -width } + fadeOut()
                                 )
@@ -75,11 +87,7 @@ class MainActivity : ComponentActivity() {
                                         currentScreen = Screen.History
                                     },
                                     onNavigateToSettings = {
-                                        Toast.makeText(
-                                            this@MainActivity,
-                                            "Settings (Available in Phase 6)",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                        currentScreen = Screen.Settings
                                     }
                                 )
                             }
@@ -132,6 +140,15 @@ class MainActivity : ComponentActivity() {
                             is Screen.History -> {
                                 HistoryScreen(
                                     repository = repository,
+                                    onNavigateBack = {
+                                        currentScreen = Screen.Scan
+                                    }
+                                )
+                            }
+                            is Screen.Settings -> {
+                                SettingsScreen(
+                                    preferencesRepository = preferencesRepository,
+                                    paymentRepository = repository,
                                     onNavigateBack = {
                                         currentScreen = Screen.Scan
                                     }

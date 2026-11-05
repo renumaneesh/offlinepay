@@ -81,4 +81,33 @@
     <string name="dial_code_label">USSD Dial Code</string>
     <string name="ussd_steps_header">How it works on your phone</string>
     <string name="launch_dialer_button">Open Phone Dialer</string>
+    <!-- Phase 6: Settings & Offline Preferences -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Preferences &amp; Offline Banking Guide</string>
+    <string name="language_section_title">Language / भाषा / భాష</string>
+    <string name="language_system">System Default</string>
+    <string name="language_en">English</string>
+    <string name="language_hi">हिन्दी (Hindi)</string>
+    <string name="language_te">తెలుగు (Telugu)</string>
+    <string name="sim_section_title">Preferred Bank SIM for *99#</string>
+    <string name="sim_section_desc">Choose the SIM card registered with your bank account. USSD payments fail if dialed from an unlinked SIM.</string>
+    <string name="sim_always_ask">Always Ask (System Choice)</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="data_section_title">Data &amp; Privacy Management</string>
+    <string name="total_transactions_count">Logged Payments</string>
+    <string name="export_history_button">Export Payment Records (CSV)</string>
+    <string name="export_history_empty">No transactions available to export.</string>
+    <string name="clear_data_button">Clear All Stored Records</string>
+    <string name="faq_section_title">Offline USSD Banking Guide &amp; FAQ</string>
+    <string name="faq_q1">What is *99#?</string>
+    <string name="faq_a1">It is NPCI\'s National Unified USSD Platform (NUUP). It provides mobile banking to all GSM mobile phones across India without needing mobile internet or Wi-Fi.</string>
+    <string name="faq_q2">What is the offline transaction limit?</string>
+    <string name="faq_a2">Under RBI/NPCI guidelines, USSD payments are capped at ₹5,000 per transaction.</string>
+    <string name="faq_q3">What are the telecom charges?</string>
+    <string name="faq_a3">TRAI limits USSD fees to ₹0.50 per session. Most Indian telecom providers currently provide it free of charge.</string>
+    <string name="faq_q4">How to set or change UPI PIN offline?</string>
+    <string name="faq_a4">Dial *99*7# from your bank SIM to set or reset your UPI PIN anytime offline.</string>
+    <string name="security_badge_title">100% Zero-Internet Guarantee</string>
+    <string name="security_badge_desc">OfflinePay has zero internet or network permissions in its Android manifest. Your payment identifiers and data can never be transmitted outside this phone.</string>
 </resources>
