@@ -72,4 +72,13 @@
     <string name="check_balance_title">Check Bank Balance Offline</string>
     <string name="check_balance_desc">OfflinePay will open your phone dialer with *99*3#. Press Call to request your account balance via offline USSD. You will enter your UPI PIN securely in your phone\'s system dialog.</string>
     <string name="dial_ussd_button">Dial *99*3#</string>
+    <!-- Phase 5: USSD Handoff -->
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="ussd_direct_title">1-Tap Offline Payment</string>
+    <string name="ussd_interactive_title">Offline USSD Payment</string>
+    <string name="ussd_direct_badge">DIRECT MMI (NO TYPING REQUIRED)</string>
+    <string name="ussd_interactive_badge">STEP-BY-STEP (COPIED TO CLIPBOARD)</string>
+    <string name="dial_code_label">USSD Dial Code</string>
+    <string name="ussd_steps_header">How it works on your phone</string>
+    <string name="launch_dialer_button">Open Phone Dialer</string>
 </resources>

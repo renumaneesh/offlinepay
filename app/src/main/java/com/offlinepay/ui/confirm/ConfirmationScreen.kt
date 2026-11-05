@@ -66,6 +66,8 @@ import com.offlinepay.domain.repository.PayeeMetrics
 import com.offlinepay.domain.repository.PaymentRepository
 import com.offlinepay.ui.components.DisplayRiskLevel
 import com.offlinepay.ui.components.RiskBanner
+import com.offlinepay.util.UssdExecutionPlan
+import com.offlinepay.util.UssdMmiBuilder
 import com.offlinepay.ui.theme.AccentCyan
 import com.offlinepay.ui.theme.DarkBackground
 import com.offlinepay.ui.theme.DarkSurface
@@ -103,6 +105,8 @@ fun ConfirmationScreen(
     var isTrustedPayee by remember { mutableStateOf(false) }
     var payeeMetrics by remember { mutableStateOf<PayeeMetrics?>(null) }
     var showHighRiskDialog by remember { mutableStateOf(false) }
+    var pendingHandoffPlan by remember { mutableStateOf<UssdExecutionPlan?>(null) }
+    var pendingResolvedTarget by remember { mutableStateOf<PaymentTarget?>(null) }
 
     LaunchedEffect(target, repository) {
         if (repository != null) {
@@ -579,7 +583,9 @@ fun ConfirmationScreen(
                                 is PaymentTarget.UpiId -> target.copy(amount = validAmount, note = finalNote)
                                 is PaymentTarget.MobileNumber -> target.copy(amount = validAmount, note = finalNote)
                             }
-                            onProceedToPay(resolvedTarget, isTrustedPayee, riskAssessment)
+                            val plan = UssdMmiBuilder.buildPlan(resolvedTarget, validAmount.toDouble(), finalNote)
+                            pendingResolvedTarget = resolvedTarget
+                            pendingHandoffPlan = plan
                         }
                     }
                 },
@@ -676,7 +682,9 @@ fun ConfirmationScreen(
                             is PaymentTarget.UpiId -> target.copy(amount = validAmount, note = finalNote)
                             is PaymentTarget.MobileNumber -> target.copy(amount = validAmount, note = finalNote)
                         }
-                        onProceedToPay(resolvedTarget, isTrustedPayee, riskAssessment)
+                        val plan = UssdMmiBuilder.buildPlan(resolvedTarget, validAmount.toDouble(), finalNote)
+                        pendingResolvedTarget = resolvedTarget
+                        pendingHandoffPlan = plan
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = RiskHigh)
                 ) {
@@ -690,6 +698,27 @@ fun ConfirmationScreen(
             },
             containerColor = DarkSurface,
             shape = RoundedCornerShape(20.dp)
+        )
+    }
+
+    // Phase 5: USSD Handoff Dialog
+    val activePlan = pendingHandoffPlan
+    val activeTarget = pendingResolvedTarget
+    if (activePlan != null && activeTarget != null) {
+        val validAmountDouble = (amountValidationResult as? AmountValidation.Valid)?.amount?.toDouble() ?: 0.0
+        UssdHandoffDialog(
+            plan = activePlan,
+            payeeName = payeeName,
+            amount = validAmountDouble,
+            onConfirmHandoff = {
+                pendingHandoffPlan = null
+                pendingResolvedTarget = null
+                onProceedToPay(activeTarget, isTrustedPayee, riskAssessment)
+            },
+            onDismiss = {
+                pendingHandoffPlan = null
+                pendingResolvedTarget = null
+            }
         )
     }
 }

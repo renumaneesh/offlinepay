@@ -26,6 +26,7 @@ import com.offlinepay.ui.confirm.ConfirmationScreen
 import com.offlinepay.ui.history.HistoryScreen
 import com.offlinepay.ui.scan.ScanScreen
 import com.offlinepay.ui.theme.OfflinePayTheme
+import com.offlinepay.util.UssdMmiBuilder
 import kotlinx.coroutines.launch
 
 sealed class Screen {
@@ -93,6 +94,14 @@ class MainActivity : ComponentActivity() {
                                         }
                                         val amt = confirmedTarget.amount?.toDouble() ?: 0.0
 
+                                        val handoffMode = if (confirmedTarget is PaymentTarget.MobileNumber ||
+                                            (confirmedTarget is PaymentTarget.UpiId && UssdMmiBuilder.extractPhoneNumberFromVpa(confirmedTarget.vpa) != null)
+                                        ) {
+                                            "Direct MMI (*99*1*1#)"
+                                        } else {
+                                            "Interactive USSD (*99#)"
+                                        }
+
                                         coroutineScope.launch {
                                             repository.recordTransaction(
                                                 target = confirmedTarget,
@@ -100,7 +109,7 @@ class MainActivity : ComponentActivity() {
                                                 riskScore = riskAssessment.riskScore,
                                                 riskLevel = riskAssessment.riskLevel,
                                                 riskReasons = riskAssessment.reasons,
-                                                handoffMode = "Dialer USSD (*99#)",
+                                                handoffMode = handoffMode,
                                                 userConfirmed = true,
                                                 isTrusted = isTrusted
                                             )

@@ -73,4 +73,13 @@
     <string name="check_balance_title">ఆఫ్‌లైన్ బ్యాంక్ బ్యాలెన్స్ తనిఖీ</string>
     <string name="check_balance_desc">OfflinePay మీ ఫోన్ డయలర్‌ను *99*3# తో తెరుస్తుంది. ఆఫ్‌లైన్ USSD ద్వారా మీ ఖాతా బ్యాలెన్స్ తనిఖీ చేయడానికి కాల్ బటన్ నొక్కండి. మీ UPI పిన్ మీ ఫోన్ సిస్టమ్ స్క్రీన్‌లో సురక్షితంగా నమోదు చేస్తారు.</string>
     <string name="dial_ussd_button">*99*3# డయల్ చేయండి</string>
+    <!-- Phase 5: USSD Handoff -->
+    <string name="copied_to_clipboard">క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది</string>
+    <string name="ussd_direct_title">1-ట్యాప్ ఆఫ్‌లైన్ చెల్లింపు</string>
+    <string name="ussd_interactive_title">ఆఫ్‌లైన్ USSD చెల్లింపు</string>
+    <string name="ussd_direct_badge">డైరెక్ట్ MMI (టైప్ చేయాల్సిన అవసరం లేదు)</string>
+    <string name="ussd_interactive_badge">దశలవారీగా (క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది)</string>
+    <string name="dial_code_label">USSD డయల్ కోడ్</string>
+    <string name="ussd_steps_header">ఇది మీ ఫోన్‌లో ఎలా పనిచేస్తుంది</string>
+    <string name="launch_dialer_button">ఫోన్ డయలర్ తెరవండి</string>
 </resources>
