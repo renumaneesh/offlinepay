@@ -78,7 +78,7 @@
     <string name="ussd_direct_title">1-टैप ऑफ़लाइन भुगतान</string>
     <string name="ussd_interactive_title">ऑफ़लाइन USSD भुगतान</string>
     <string name="ussd_direct_badge">डायरेक्ट MMI (टाइपिंग की आवश्यकता नहीं)</string>
-    <string name="ussd_interactive_badge">चरण-दर-चरण (क्लिपबोर्ड पर कॉपी किया गया)</string>
+    <string name="ussd_interactive_badge">UPI ID कॉपी किया गया (पेस्ट के लिए तैयार)</string>
     <string name="dial_code_label">USSD डायल कोड</string>
     <string name="ussd_steps_header">यह आपके फ़ोन पर कैसे काम करता है</string>
     <string name="launch_dialer_button">फ़ोन डायलर खोलें</string>

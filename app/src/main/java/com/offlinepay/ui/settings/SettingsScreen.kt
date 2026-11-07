@@ -77,7 +77,6 @@ import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
-import com.offlinepay.util.AccessibilityUtils
 import com.offlinepay.util.LocaleHelper
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -259,99 +258,6 @@ fun SettingsScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                    }
-                }
-            }
-
-            // 2b. USSD Auto-Fill Assistant Card
-            val isAutoFillActive = AccessibilityUtils.isAutoFillServiceEnabled(context)
-            SettingsCard(
-                title = stringResource(id = R.string.autofill_section_title),
-                icon = Icons.Default.Bolt
-            ) {
-                Text(
-                    text = stringResource(id = R.string.autofill_section_desc),
-                    fontSize = 12.sp,
-                    color = TextSecondary,
-                    lineHeight = 16.sp
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Status",
-                        fontSize = 14.sp,
-                        color = TextPrimary
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(if (isAutoFillActive) RiskLow else TextMuted, CircleShape)
-                        )
-                        Text(
-                            text = if (isAutoFillActive) {
-                                stringResource(id = R.string.autofill_status_active)
-                            } else {
-                                stringResource(id = R.string.autofill_status_disabled)
-                            },
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isAutoFillActive) RiskLow else TextMuted
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = { AccessibilityUtils.openAccessibilitySettings(context) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryBlue,
-                        contentColor = DarkBackground
-                    )
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.autofill_enable_button),
-                        color = DarkBackground,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = DarkBackground.copy(alpha = 0.5f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkSurfaceBorder)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.autofill_restricted_tip),
-                            fontSize = 11.sp,
-                            color = TextMuted,
-                            lineHeight = 15.sp
-                        )
-                        Text(
-                            text = stringResource(id = R.string.autofill_app_info_button),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = PrimaryBlue,
-                            modifier = Modifier.clickable {
-                                AccessibilityUtils.openAppDetailsSettings(context)
-                            }
-                        )
                     }
                 }
             }

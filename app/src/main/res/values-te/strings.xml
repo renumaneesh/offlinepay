@@ -78,7 +78,7 @@
     <string name="ussd_direct_title">1-ట్యాప్ ఆఫ్‌లైన్ చెల్లింపు</string>
     <string name="ussd_interactive_title">ఆఫ్‌లైన్ USSD చెల్లింపు</string>
     <string name="ussd_direct_badge">డైరెక్ట్ MMI (టైప్ చేయాల్సిన అవసరం లేదు)</string>
-    <string name="ussd_interactive_badge">దశలవారీగా (క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది)</string>
+    <string name="ussd_interactive_badge">UPI ID కాపీ చేయబడింది (పేస్ట్ చేయడానికి సిద్ధం)</string>
     <string name="dial_code_label">USSD డయల్ కోడ్</string>
     <string name="ussd_steps_header">ఇది మీ ఫోన్‌లో ఎలా పనిచేస్తుంది</string>
     <string name="launch_dialer_button">ఫోన్ డయలర్ తెరవండి</string>

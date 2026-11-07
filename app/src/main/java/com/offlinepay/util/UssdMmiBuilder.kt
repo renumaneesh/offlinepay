@@ -140,8 +140,8 @@ object UssdMmiBuilder {
                     clipboardText = target.vpa,
                     stepDescriptions = listOf(
                         "Dials *99*1*3# to jump directly to UPI ID prompt",
-                        "System asks: 'Enter Beneficiary UPI ID'",
-                        "OfflinePay auto-fills '${target.vpa}' (or long-press Paste)",
+                        "UPI ID '${target.vpa}' is copied to clipboard",
+                        "Long-press the text box and tap 'Paste'",
                         "Enter ₹${formatAmountForMmi(amount)} and your UPI PIN"
                     )
                 )

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,7 +42,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -54,7 +51,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinepay.R
-import com.offlinepay.ui.theme.AccentCyan
 import com.offlinepay.ui.theme.DarkBackground
 import com.offlinepay.ui.theme.DarkSurface
 import com.offlinepay.ui.theme.DarkSurfaceBorder
@@ -64,10 +60,8 @@ import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
-import com.offlinepay.util.AccessibilityUtils
 import com.offlinepay.util.PaymentNotificationHelper
 import com.offlinepay.util.UssdExecutionPlan
-import com.offlinepay.util.UssdStageManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -83,7 +77,6 @@ fun UssdHandoffDialog(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var isCopied by remember { mutableStateOf(false) }
-    val isAutoFillEnabled = remember { AccessibilityUtils.isAutoFillServiceEnabled(context) }
 
     val copyToClipboard = {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -98,18 +91,12 @@ fun UssdHandoffDialog(
     }
 
     val handleLaunchDialer = {
-        // 1. Stage the VPA into UssdStageManager for the Accessibility Auto-Fill Service
-        UssdStageManager.stage(
-            vpa = plan.clipboardText,
-            amount = amount
-        )
-
-        // 2. Copy identifier to clipboard as seamless instant fallback
+        // 1. Copy identifier to clipboard automatically
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val clip = ClipData.newPlainText("OfflinePay Payee", plan.clipboardText)
         clipboard?.setPrimaryClip(clip)
 
-        // 3. Post status bar helper notification
+        // 2. Post status bar helper notification
         PaymentNotificationHelper.showPaymentGuide(
             context = context,
             plan = plan,
@@ -117,12 +104,12 @@ fun UssdHandoffDialog(
             amount = amount
         )
 
-        // 4. Launch system dialer with encoded MMI code
+        // 3. Launch system dialer with encoded MMI code
         val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse(plan.dialerUri))
         dialIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(dialIntent)
 
-        // 5. Callback to persist transaction and navigate back
+        // 4. Callback to persist transaction and navigate back
         onConfirmHandoff()
     }
 
@@ -167,14 +154,12 @@ fun UssdHandoffDialog(
                 Text(
                     text = if (plan.isDirectMmi) {
                         stringResource(id = R.string.ussd_direct_badge)
-                    } else if (isAutoFillEnabled) {
-                        stringResource(id = R.string.autofill_ready_badge)
                     } else {
-                        stringResource(id = R.string.autofill_copied_badge)
+                        stringResource(id = R.string.ussd_interactive_badge)
                     },
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (plan.isDirectMmi || isAutoFillEnabled) RiskLow else PrimaryBlue,
+                    color = if (plan.isDirectMmi) RiskLow else PrimaryBlue,
                     letterSpacing = 0.5.sp
                 )
             }
@@ -230,50 +215,6 @@ fun UssdHandoffDialog(
                                 contentDescription = "Copy",
                                 tint = if (isCopied) RiskLow else PrimaryBlue,
                                 modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-
-                // If AutoFill is disabled, offer a 1-tap helper to enable it
-                if (!isAutoFillEnabled && !plan.isDirectMmi) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { AccessibilityUtils.openAccessibilitySettings(context) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = PrimaryBlue.copy(alpha = 0.1f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryBlue.copy(alpha = 0.3f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Bolt,
-                                contentDescription = null,
-                                tint = PrimaryBlue,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Enable 1-Tap Auto-Fill",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = "Skips manual pasting in the dialog",
-                                    fontSize = 11.sp,
-                                    color = TextSecondary
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = null,
-                                tint = PrimaryBlue,
-                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }

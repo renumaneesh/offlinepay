@@ -77,7 +77,7 @@
     <string name="ussd_direct_title">1-Tap Offline Payment</string>
     <string name="ussd_interactive_title">Offline USSD Payment</string>
     <string name="ussd_direct_badge">DIRECT MMI (NO TYPING REQUIRED)</string>
-    <string name="ussd_interactive_badge">STEP-BY-STEP (COPIED TO CLIPBOARD)</string>
+    <string name="ussd_interactive_badge">UPI ID COPIED (PASTE READY)</string>
     <string name="dial_code_label">USSD Dial Code</string>
     <string name="ussd_steps_header">How it works on your phone</string>
     <string name="launch_dialer_button">Open Phone Dialer</string>
