@@ -597,20 +597,22 @@ fun ConfirmationScreen(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryBlue,
                     disabledContainerColor = PrimaryBlue.copy(alpha = 0.35f),
-                    contentColor = Color.White,
-                    disabledContentColor = Color.White.copy(alpha = 0.5f)
+                    contentColor = DarkBackground,
+                    disabledContentColor = DarkBackground.copy(alpha = 0.5f)
                 )
             ) {
                 Icon(
                     imageVector = Icons.Default.Payment,
                     contentDescription = null,
+                    tint = DarkBackground,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(id = R.string.proceed_to_pay),
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = DarkBackground
                 )
             }
 

@@ -6,7 +6,7 @@ import java.util.Locale
 /**
  * Execution details for offline USSD payment handoff.
  *
- * @property dialString Plain human-readable MMI code (e.g. `*99*1*1*9876543210*150#` or `*99#`).
+ * @property dialString Plain human-readable MMI code (e.g. `*99*1*1*9876543210*150#` or `*99*1*3#`).
  * @property dialerUri Encoded tel URI for `Intent.ACTION_DIAL` (where `#` is `%23`).
  * @property isDirectMmi True if the phone can jump directly to confirmation without manual navigation.
  * @property targetIdentifier Mobile number or VPA string.
@@ -28,12 +28,13 @@ data class UssdExecutionPlan(
 object UssdMmiBuilder {
 
     const val USSD_ROOT = "*99#"
+    /** Shortcut MMI for Send Money (1) -> To UPI ID (3) on NPCI *99# */
+    const val USSD_UPI_PATH = "*99*1*3#"
 
     /**
      * Checks if a UPI ID (VPA) contains a 10-digit mobile number prefix.
-     * Examples: `9876543210@paytm`, `919876543210@ybl`, `+919876543210@upi`
-     *
-     * @return The canonical 10-digit phone number if detected, or null if alphanumeric.
+     * Retained for risk evaluation and heuristic metrics, but NOT used
+     * to downgrade UPI ID payments to mobile number transfers.
      */
     fun extractPhoneNumberFromVpa(vpa: String): String? {
         val username = vpa.substringBefore("@").trim()
@@ -101,6 +102,12 @@ object UssdMmiBuilder {
 
     /**
      * Builds the complete execution plan for a payment target.
+     *
+     * In Version 1.7+:
+     * - Any [PaymentTarget.UpiId] (even if starting with 10 digits like `9876543210@ybl`)
+     *   is preserved as a UPI ID payment via `*99*1*3#`. It is NEVER degraded to a mobile-number
+     *   payment, ensuring the merchant VPA and soundbox receive credit notification properly.
+     * - [PaymentTarget.MobileNumber] (from explicit contact picker) uses direct mobile MMI `*99*1*1*...#`.
      */
     fun buildPlan(target: PaymentTarget, amount: Double, note: String? = null): UssdExecutionPlan {
         val finalNote = note ?: target.note
@@ -122,41 +129,23 @@ object UssdMmiBuilder {
                 )
             }
             is PaymentTarget.UpiId -> {
-                val extractedPhone = extractPhoneNumberFromVpa(target.vpa)
-                if (extractedPhone != null) {
-                    // Smart phone-number VPA optimization: use direct MMI!
-                    val mmi = buildDirectMobileMmi(extractedPhone, amount, finalNote)
-                    UssdExecutionPlan(
-                        dialString = mmi,
-                        dialerUri = toTelUriString(mmi),
-                        isDirectMmi = true,
-                        targetIdentifier = extractedPhone,
-                        clipboardText = extractedPhone,
-                        stepDescriptions = listOf(
-                            "Phone number detected from UPI ID ($extractedPhone)",
-                            "Tap 'Open Phone Dialer' to launch 1-tap direct MMI",
-                            "Press Call on your bank SIM and enter your UPI PIN"
-                        )
+                // Version 1.7: All UPI IDs route through USSD_UPI_PATH (*99*1*3#)
+                // This jumps directly to the "Enter Beneficiary UPI ID" prompt on *99#.
+                val mmi = USSD_UPI_PATH
+                UssdExecutionPlan(
+                    dialString = mmi,
+                    dialerUri = toTelUriString(mmi),
+                    isDirectMmi = false,
+                    targetIdentifier = target.vpa,
+                    clipboardText = target.vpa,
+                    stepDescriptions = listOf(
+                        "Dials *99*1*3# to jump directly to UPI ID prompt",
+                        "System asks: 'Enter Beneficiary UPI ID'",
+                        "OfflinePay auto-fills '${target.vpa}' (or long-press Paste)",
+                        "Enter ₹${formatAmountForMmi(amount)} and your UPI PIN"
                     )
-                } else {
-                    // Alphanumeric / Named VPA
-                    val mmi = USSD_ROOT
-                    UssdExecutionPlan(
-                        dialString = mmi,
-                        dialerUri = toTelUriString(mmi),
-                        isDirectMmi = false,
-                        targetIdentifier = target.vpa,
-                        clipboardText = target.vpa,
-                        stepDescriptions = listOf(
-                            "UPI ID copied to clipboard automatically",
-                            "Tap 'Open Phone Dialer' and press Call (*99#)",
-                            "Reply 1 (Send Money) → Reply 3 (UPI ID)",
-                            "Long-press to paste UPI ID, enter ₹${formatAmountForMmi(amount)}, and enter PIN"
-                        )
-                    )
-                }
+                )
             }
         }
     }
 }
-

@@ -111,4 +111,17 @@
     <string name="faq_a4">ఎప్పుడైనా ఆఫ్‌లైన్‌లో UPI పిన్ సెట్ చేయడానికి లేదా రీసెట్ చేయడానికి మీ బ్యాంక్ సిమ్ నుండి *99*7# డయల్ చేయండి.</string>
     <string name="security_badge_title">100% జీరో-ఇంటర్నెట్ భద్రతా హామీ</string>
     <string name="security_badge_desc">OfflinePay కి ఎలాంటి ఇంటర్నెట్ లేదా నెట్‌వర్క్ అనుమతులు లేవు. మీ వివరాలు ఎప్పుడూ ఈ ఫోన్ దాటి బయటకు వెళ్లలేవు.</string>
+
+    <!-- Version 1.7: Accessibility Auto-Fill Service -->
+    <string name="accessibility_service_description">OfflinePay స్కాన్ చేసిన UPI ID ని *99# USSD డైలాగ్‌లలో స్వయంచాలకంగా పూరిస్తుంది మరియు రిఫరెన్స్ ID ని నిల్వ చేస్తుంది.</string>
+    <string name="autofill_section_title">USSD ఆటో-ఫిల్ అసిస్టెంట్</string>
+    <string name="autofill_section_desc">స్కాన్ చేసిన UPI ID ని *99# USSD పాపప్‌లలో ఆటోమేటిక్‌గా నమోదు చేస్తుంది, కాబట్టి మీరు మాన్యువల్‌గా పేస్ట్ చేయాల్సిన అవసరం లేదు.</string>
+    <string name="autofill_status_active">ఆటో-ఫిల్ యాక్టివ్‌గా ఉంది</string>
+    <string name="autofill_status_disabled">ఆటో-ఫిల్ ఆఫ్‌లో ఉంది</string>
+    <string name="autofill_enable_button">యాక్సెసిబిలిటీ సెట్టింగ్స్‌లో ఆన్ చేయండి</string>
+    <string name="autofill_app_info_button">యాప్ సమాచారం తెరవండి (అనుమతులు)</string>
+    <string name="autofill_restricted_tip">Android 13+ గమనిక: యాక్సెసిబిలిటీ ఆఫ్ అయి ఉంటే, యాప్ సమాచారం → 3 చుక్కల మెనూ → \"పరిమిత సెట్టింగ్‌లను అనుమతించు\" నొక్కండి.</string>
+    <string name="autofill_ready_badge">1-ట్యాప్ ఆటో-ఫిల్ సిద్ధంగా ఉంది</string>
+    <string name="autofill_copied_badge">కాపీ చేయబడింది (పేస్ట్ చేయడానికి సిద్ధం)</string>
+    <string name="captured_ref_id_label">లావాదేవీ రిఫరెన్స్ ID</string>
 </resources>

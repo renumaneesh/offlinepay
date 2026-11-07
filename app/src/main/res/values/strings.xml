@@ -110,4 +110,17 @@
     <string name="faq_a4">Dial *99*7# from your bank SIM to set or reset your UPI PIN anytime offline.</string>
     <string name="security_badge_title">100% Zero-Internet Guarantee</string>
     <string name="security_badge_desc">OfflinePay has zero internet or network permissions in its Android manifest. Your payment identifiers and data can never be transmitted outside this phone.</string>
+
+    <!-- Version 1.7: Accessibility Auto-Fill Service -->
+    <string name="accessibility_service_description">OfflinePay auto-fills scanned UPI IDs into NPCI *99# USSD dialogs and logs transaction reference IDs offline with zero internet access.</string>
+    <string name="autofill_section_title">USSD Auto-Fill Assistant</string>
+    <string name="autofill_section_desc">Automatically fills scanned UPI IDs into *99# USSD dialog popups so you don\'t have to paste manually.</string>
+    <string name="autofill_status_active">Auto-Fill Active</string>
+    <string name="autofill_status_disabled">Auto-Fill Inactive</string>
+    <string name="autofill_enable_button">Enable in Accessibility Settings</string>
+    <string name="autofill_app_info_button">Open App Info (Permissions)</string>
+    <string name="autofill_restricted_tip">Android 13+ Note: If grayed out in Accessibility, open App Info → 3 dots menu → tap \"Allow restricted settings\".</string>
+    <string name="autofill_ready_badge">1-TAP AUTO-FILL READY</string>
+    <string name="autofill_copied_badge">COPIED TO CLIPBOARD (PASTE READY)</string>
+    <string name="captured_ref_id_label">Transaction Ref ID</string>
 </resources>

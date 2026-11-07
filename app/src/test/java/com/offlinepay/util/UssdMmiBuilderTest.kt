@@ -3,7 +3,6 @@ package com.offlinepay.util
 import com.offlinepay.domain.model.PaymentTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,7 +75,7 @@ class UssdMmiBuilderTest {
     }
 
     @Test
-    fun `buildPlan for phone-based VPA automatically optimizes to direct MMI`() {
+    fun `buildPlan for phone-based VPA preserves UPI ID path and uses 99-1-3 MMI`() {
         val target = PaymentTarget.UpiId(
             vpa = "9876543210@paytm",
             name = "Vendor",
@@ -84,13 +83,15 @@ class UssdMmiBuilderTest {
         )
 
         val plan = UssdMmiBuilder.buildPlan(target, 100.0)
-        assertTrue(plan.isDirectMmi)
-        assertEquals("*99*1*1*9876543210*100#", plan.dialString)
-        assertEquals("9876543210", plan.targetIdentifier)
+        // In Version 1.7: Must NOT downgrade to mobile payment
+        assertFalse(plan.isDirectMmi)
+        assertEquals("*99*1*3#", plan.dialString)
+        assertEquals("9876543210@paytm", plan.targetIdentifier)
+        assertEquals("9876543210@paytm", plan.clipboardText)
     }
 
     @Test
-    fun `buildPlan for alphanumeric VPA generates interactive USSD root plan`() {
+    fun `buildPlan for alphanumeric VPA generates direct 99-1-3 UPI prompt plan`() {
         val target = PaymentTarget.UpiId(
             vpa = "kirana.store@okicici",
             name = "Kirana Store",
@@ -99,8 +100,7 @@ class UssdMmiBuilderTest {
 
         val plan = UssdMmiBuilder.buildPlan(target, 450.0)
         assertFalse(plan.isDirectMmi)
-        assertEquals("*99#", plan.dialString)
+        assertEquals("*99*1*3#", plan.dialString)
         assertEquals("kirana.store@okicici", plan.clipboardText)
     }
 }
-

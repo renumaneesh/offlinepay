@@ -111,4 +111,17 @@
     <string name="faq_a4">किसी भी समय ऑफ़लाइन UPI पिन सेट या रीसेट करने के लिए अपने बैंक सिम से *99*7# डायल करें।</string>
     <string name="security_badge_title">100% इंटरनेट-मुक्त सुरक्षा गारंटी</string>
     <string name="security_badge_desc">OfflinePay के पास कोई इंटरनेट या नेटवर्क अनुमति नहीं है। आपका कोई भी डेटा कभी भी इस फ़ोन से बाहर नहीं जा सकता।</string>
+
+    <!-- Version 1.7: Accessibility Auto-Fill Service -->
+    <string name="accessibility_service_description">OfflinePay स्कैन किए गए UPI ID को *99# USSD डायलॉग में अपने आप भरता है और संदर्भ आईडी सुरक्षित रखता है।</string>
+    <string name="autofill_section_title">USSD ऑटो-फिल सहायक</string>
+    <string name="autofill_section_desc">स्कैन किए गए UPI ID को *99# USSD पॉपअप में अपने आप भरता है ताकि आपको मैन्युअल पेस्ट न करना पड़े।</string>
+    <string name="autofill_status_active">ऑटो-फिल सक्रिय है</string>
+    <string name="autofill_status_disabled">ऑटो-फिल निष्क्रिय है</string>
+    <string name="autofill_enable_button">एक्सेसिबिलिटी सेटिंग्स में चालू करें</string>
+    <string name="autofill_app_info_button">ऐप जानकारी खोलें (अनुमतियां)</string>
+    <string name="autofill_restricted_tip">Android 13+ नोट: यदि एक्सेसिबिलिटी बंद दिखे, तो ऐप जानकारी खोलें → 3 डॉट्स मेनू → \"प्रतिबंधित सेटिंग्स की अनुमति दें\" पर टैप करें।</string>
+    <string name="autofill_ready_badge">1-टैप ऑटो-फिल तैयार</string>
+    <string name="autofill_copied_badge">कॉपी किया गया (पेस्ट के लिए तैयार)</string>
+    <string name="captured_ref_id_label">लेनदेन संदर्भ आईडी (Ref ID)</string>
 </resources>
