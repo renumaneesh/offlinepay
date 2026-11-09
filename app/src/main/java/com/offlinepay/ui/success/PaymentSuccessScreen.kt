@@ -38,7 +38,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +45,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -69,17 +67,16 @@ import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
-import com.offlinepay.util.SmsVerificationManager
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * High-contrast, minimal payment success screen for merchant proof.
+ * Ultra-minimal payment success screen for merchant proof.
  *
- * Displays the real NPCI / bank reference ID (RefId) either auto-captured
- * from incoming bank debit SMS or manually confirmed by the user.
+ * Displays payment verification details with option to record the
+ * real NPCI / bank reference ID (RefId) seen on the USSD screen.
  */
 @Composable
 fun PaymentSuccessScreen(
@@ -97,19 +94,6 @@ fun PaymentSuccessScreen(
 
     var currentRefId by remember { mutableStateOf<String?>(null) }
     var enteredRefInput by remember { mutableStateOf("") }
-
-    val autoDetectedRefId by SmsVerificationManager.latestRefId.collectAsState()
-
-    // Automatically bind RefId when SMS delivers it
-    LaunchedEffect(autoDetectedRefId) {
-        val detected = autoDetectedRefId
-        if (!detected.isNullOrBlank() && currentRefId == null) {
-            currentRefId = detected
-            coroutineScope.launch {
-                repository.updateTransactionRefId(transactionId, detected)
-            }
-        }
-    }
 
     // Load any existing persisted RefId from DB on launch
     LaunchedEffect(transactionId) {
@@ -325,7 +309,7 @@ fun PaymentSuccessScreen(
                             }
                         }
                     } else {
-                        // Input box for real RefId with automatic SMS waiting indicator
+                        // Input box for real RefId
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -339,7 +323,7 @@ fun PaymentSuccessScreen(
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "Listening for Bank SMS...",
+                                    text = "from USSD screen",
                                     fontSize = 11.sp,
                                     color = PrimaryBlue,
                                     fontWeight = FontWeight.Medium
@@ -357,7 +341,7 @@ fun PaymentSuccessScreen(
                                     modifier = Modifier.weight(1f),
                                     placeholder = {
                                         Text(
-                                            text = "Enter Ref ID from screen",
+                                            text = "e.g. 185848014510",
                                             fontSize = 13.sp,
                                             color = TextMuted
                                         )
@@ -407,7 +391,7 @@ fun PaymentSuccessScreen(
 
             // Subtle Notice for Merchant
             Text(
-                text = "Credit SMS sent to recipient's bank phone • Verify via *99*3#",
+                text = "Recipient can verify credit via *99*3# on registered phone",
                 fontSize = 11.sp,
                 color = TextMuted,
                 textAlign = TextAlign.Center
@@ -421,10 +405,7 @@ fun PaymentSuccessScreen(
                 .padding(bottom = 24.dp)
         ) {
             Button(
-                onClick = {
-                    SmsVerificationManager.clear()
-                    onDone()
-                },
+                onClick = onDone,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
@@ -444,4 +425,3 @@ fun PaymentSuccessScreen(
         }
     }
 }
-
