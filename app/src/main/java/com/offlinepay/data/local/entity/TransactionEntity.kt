@@ -25,5 +25,6 @@ data class TransactionEntity(
     val riskLevel: RiskLevel,
     val riskReasons: List<String>,
     val handoffMode: String,
-    val userConfirmed: Boolean
+    val userConfirmed: Boolean,
+    val refId: String? = null
 )

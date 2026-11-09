@@ -27,6 +27,7 @@ import com.offlinepay.ui.confirm.ConfirmationScreen
 import com.offlinepay.ui.history.HistoryScreen
 import com.offlinepay.ui.scan.ScanScreen
 import com.offlinepay.ui.settings.SettingsScreen
+import com.offlinepay.ui.success.PaymentSuccessScreen
 import com.offlinepay.ui.theme.OfflinePayTheme
 import com.offlinepay.util.LocaleHelper
 import com.offlinepay.util.UssdMmiBuilder
@@ -37,6 +38,12 @@ sealed class Screen {
     data class Confirm(val target: PaymentTarget) : Screen()
     object History : Screen()
     object Settings : Screen()
+    data class Success(
+        val transactionId: Long,
+        val target: PaymentTarget,
+        val amount: Double,
+        val timestamp: Long
+    ) : Screen()
 }
 
 class MainActivity : ComponentActivity() {
@@ -102,16 +109,15 @@ class MainActivity : ComponentActivity() {
                                         }
                                         val amt = confirmedTarget.amount?.toDouble() ?: 0.0
 
-                                        val handoffMode = if (confirmedTarget is PaymentTarget.MobileNumber ||
-                                            (confirmedTarget is PaymentTarget.UpiId && UssdMmiBuilder.extractPhoneNumberFromVpa(confirmedTarget.vpa) != null)
-                                        ) {
+                                        val handoffMode = if (confirmedTarget is PaymentTarget.MobileNumber) {
                                             "Direct MMI (*99*1*1#)"
                                         } else {
-                                            "Interactive USSD (*99#)"
+                                            "USSD UPI (*99*1*3#)"
                                         }
 
                                         coroutineScope.launch {
-                                            repository.recordTransaction(
+                                            val now = System.currentTimeMillis()
+                                            val insertedId = repository.recordTransaction(
                                                 target = confirmedTarget,
                                                 amount = amt,
                                                 riskScore = riskAssessment.riskScore,
@@ -119,20 +125,31 @@ class MainActivity : ComponentActivity() {
                                                 riskReasons = riskAssessment.reasons,
                                                 handoffMode = handoffMode,
                                                 userConfirmed = true,
-                                                isTrusted = isTrusted
+                                                isTrusted = isTrusted,
+                                                timestamp = now
+                                            )
+
+                                            currentScreen = Screen.Success(
+                                                transactionId = insertedId,
+                                                target = confirmedTarget,
+                                                amount = amt,
+                                                timestamp = now
                                             )
                                         }
-
-                                        val riskLabel = when (riskAssessment.riskLevel) {
-                                            RiskLevel.LOW -> "Low Risk"
-                                            RiskLevel.MEDIUM -> "Moderate Risk"
-                                            RiskLevel.HIGH -> "High Risk"
-                                        }
-                                        val msg = "Proceeding with ₹$amt to $payee [$riskLabel] (Recorded in History)"
-                                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
-                                        currentScreen = Screen.Scan
                                     },
                                     onCancel = {
+                                        currentScreen = Screen.Scan
+                                    }
+                                )
+                            }
+                            is Screen.Success -> {
+                                PaymentSuccessScreen(
+                                    transactionId = screen.transactionId,
+                                    target = screen.target,
+                                    amount = screen.amount,
+                                    timestamp = screen.timestamp,
+                                    repository = repository,
+                                    onDone = {
                                         currentScreen = Screen.Scan
                                     }
                                 )

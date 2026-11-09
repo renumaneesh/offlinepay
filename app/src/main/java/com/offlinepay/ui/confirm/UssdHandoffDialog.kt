@@ -1,11 +1,15 @@
 package com.offlinepay.ui.confirm
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.offlinepay.R
 import com.offlinepay.ui.theme.DarkBackground
 import com.offlinepay.ui.theme.DarkSurface
@@ -90,7 +95,7 @@ fun UssdHandoffDialog(
         }
     }
 
-    val handleLaunchDialer = {
+    val executeCallHandoff = {
         // 1. Copy identifier to clipboard automatically
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val clip = ClipData.newPlainText("OfflinePay Payee", plan.clipboardText)
@@ -104,13 +109,42 @@ fun UssdHandoffDialog(
             amount = amount
         )
 
-        // 3. Launch system dialer with encoded MMI code
-        val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse(plan.dialerUri))
-        dialIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        context.startActivity(dialIntent)
+        // 3. Directly launch system call via ACTION_CALL if granted, else ACTION_DIAL
+        val hasCallPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CALL_PHONE
+        ) == PackageManager.PERMISSION_GRANTED
 
-        // 4. Callback to persist transaction and navigate back
+        val targetIntent = if (hasCallPermission) {
+            Intent(Intent.ACTION_CALL, Uri.parse(plan.dialerUri))
+        } else {
+            Intent(Intent.ACTION_DIAL, Uri.parse(plan.dialerUri))
+        }
+        targetIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        context.startActivity(targetIntent)
+
+        // 4. Callback to persist transaction and transition to Success Screen
         onConfirmHandoff()
+    }
+
+    val callPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Proceed with call regardless of grant (falls back to ACTION_DIAL if denied)
+        executeCallHandoff()
+    }
+
+    val handleInitiatePayment = {
+        val hasCallPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CALL_PHONE
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasCallPermission) {
+            executeCallHandoff()
+        } else {
+            callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
+        }
     }
 
     AlertDialog(
@@ -271,7 +305,7 @@ fun UssdHandoffDialog(
         },
         confirmButton = {
             Button(
-                onClick = { handleLaunchDialer() },
+                onClick = { handleInitiatePayment() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -289,7 +323,7 @@ fun UssdHandoffDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(id = R.string.launch_dialer_button),
+                    text = "Call & Pay ${plan.dialString}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkBackground

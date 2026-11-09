@@ -31,7 +31,8 @@ class PaymentRepositoryImpl(
         handoffMode: String,
         userConfirmed: Boolean,
         isTrusted: Boolean,
-        timestamp: Long
+        timestamp: Long,
+        refId: String?
     ): Long = withContext(Dispatchers.IO) {
         val norm = PayeeNormalizer.normalize(target)
 
@@ -47,7 +48,8 @@ class PaymentRepositoryImpl(
             riskLevel = riskLevel,
             riskReasons = riskReasons,
             handoffMode = handoffMode,
-            userConfirmed = userConfirmed
+            userConfirmed = userConfirmed,
+            refId = refId
         )
 
         val insertedId = transactionDao.insertTransaction(tx)
@@ -97,6 +99,14 @@ class PaymentRepositoryImpl(
 
     override suspend fun getPayee(payeeId: String): PayeeEntity? = withContext(Dispatchers.IO) {
         payeeDao.getPayee(payeeId)
+    }
+
+    override suspend fun updateTransactionRefId(id: Long, refId: String) = withContext(Dispatchers.IO) {
+        transactionDao.updateRefId(id, refId)
+    }
+
+    override suspend fun getTransactionById(id: Long): TransactionEntity? = withContext(Dispatchers.IO) {
+        transactionDao.getTransactionById(id)
     }
 
     override suspend fun clearHistory() = withContext(Dispatchers.IO) {

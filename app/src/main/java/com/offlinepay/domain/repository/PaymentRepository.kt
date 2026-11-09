@@ -26,8 +26,11 @@ interface PaymentRepository {
         handoffMode: String,
         userConfirmed: Boolean,
         isTrusted: Boolean,
-        timestamp: Long = System.currentTimeMillis()
+        timestamp: Long = System.currentTimeMillis(),
+        refId: String? = null
     ): Long
+    suspend fun updateTransactionRefId(id: Long, refId: String)
+    suspend fun getTransactionById(id: Long): TransactionEntity?
     suspend fun getPayeeMetrics(target: PaymentTarget): PayeeMetrics
     suspend fun setPayeeTrusted(target: PaymentTarget, isTrusted: Boolean)
     suspend fun getPayee(payeeId: String): PayeeEntity?

@@ -15,7 +15,7 @@ import com.offlinepay.data.local.entity.TransactionEntity
         TransactionEntity::class,
         PayeeEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

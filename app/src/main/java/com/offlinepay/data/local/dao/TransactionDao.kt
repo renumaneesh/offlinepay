@@ -28,6 +28,12 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE payeeId = :payeeId AND userConfirmed = 1")
     suspend fun getTransactionCountForPayee(payeeId: String): Int
 
+    @Query("UPDATE transactions SET refId = :refId WHERE id = :id")
+    suspend fun updateRefId(id: Long, refId: String)
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun getTransactionById(id: Long): TransactionEntity?
+
     @Query("DELETE FROM transactions")
     suspend fun clearAll()
 }
