@@ -124,4 +124,12 @@
     <string name="autofill_ready_badge">1-टैप ऑटो-फिल तैयार</string>
     <string name="autofill_copied_badge">कॉपी किया गया (पेस्ट के लिए तैयार)</string>
     <string name="captured_ref_id_label">लेनदेन संदर्भ आईडी (Ref ID)</string>
+
+    <!-- Version 1.8.2: Pending USSD Verification & Auto-Call -->
+    <string name="pending_ussd_title">USSD में भुगतान पूरा करें</string>
+    <string name="pending_ussd_subtitle">अपने फ़ोन पर *99# कॉल पूरा करें, फिर नीचे पुष्टि करें।</string>
+    <string name="confirm_payment_completed">हाँ, भुगतान सफल रहा</string>
+    <string name="retry_ussd_call">%1$s पर फिर से कॉल करें</string>
+    <string name="payment_failed_cancel">भुगतान विफल / रद्द करें</string>
+    <string name="call_ussd_button">*99*3# कॉल करें</string>
 </resources>

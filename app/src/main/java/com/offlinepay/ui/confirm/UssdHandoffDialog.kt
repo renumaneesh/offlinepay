@@ -1,13 +1,6 @@
 package com.offlinepay.ui.confirm
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -54,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import com.offlinepay.R
 import com.offlinepay.ui.theme.DarkBackground
 import com.offlinepay.ui.theme.DarkSurface
@@ -65,6 +57,7 @@ import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
+import com.offlinepay.util.DialerHelper
 import com.offlinepay.util.PaymentNotificationHelper
 import com.offlinepay.util.UssdExecutionPlan
 import kotlinx.coroutines.delay
@@ -84,11 +77,13 @@ fun UssdHandoffDialog(
     var isCopied by remember { mutableStateOf(false) }
 
     val copyToClipboard = {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val clip = ClipData.newPlainText("OfflinePay Payee", plan.clipboardText)
-        clipboard?.setPrimaryClip(clip)
+        DialerHelper.copyToClipboard(
+            context = context,
+            label = "OfflinePay Payee",
+            text = plan.clipboardText,
+            showToast = true
+        )
         isCopied = true
-        Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
         coroutineScope.launch {
             delay(2500)
             isCopied = false
@@ -97,9 +92,11 @@ fun UssdHandoffDialog(
 
     val executeCallHandoff = {
         // 1. Copy identifier to clipboard automatically
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val clip = ClipData.newPlainText("OfflinePay Payee", plan.clipboardText)
-        clipboard?.setPrimaryClip(clip)
+        DialerHelper.copyToClipboard(
+            context = context,
+            label = "OfflinePay Payee",
+            text = plan.clipboardText
+        )
 
         // 2. Post status bar helper notification
         PaymentNotificationHelper.showPaymentGuide(
@@ -110,20 +107,9 @@ fun UssdHandoffDialog(
         )
 
         // 3. Directly launch system call via ACTION_CALL if granted, else ACTION_DIAL
-        val hasCallPermission = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.CALL_PHONE
-        ) == PackageManager.PERMISSION_GRANTED
+        DialerHelper.launchUssdCall(context, plan.dialerUri)
 
-        val targetIntent = if (hasCallPermission) {
-            Intent(Intent.ACTION_CALL, Uri.parse(plan.dialerUri))
-        } else {
-            Intent(Intent.ACTION_DIAL, Uri.parse(plan.dialerUri))
-        }
-        targetIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        context.startActivity(targetIntent)
-
-        // 4. Callback to persist transaction and transition to Success Screen
+        // 4. Transition to Pending USSD screen (do NOT mark payment complete yet)
         onConfirmHandoff()
     }
 
@@ -135,12 +121,7 @@ fun UssdHandoffDialog(
     }
 
     val handleInitiatePayment = {
-        val hasCallPermission = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.CALL_PHONE
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (hasCallPermission) {
+        if (DialerHelper.hasCallPermission(context)) {
             executeCallHandoff()
         } else {
             callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)

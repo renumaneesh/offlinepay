@@ -123,4 +123,12 @@
     <string name="autofill_ready_badge">1-TAP AUTO-FILL READY</string>
     <string name="autofill_copied_badge">COPIED TO CLIPBOARD (PASTE READY)</string>
     <string name="captured_ref_id_label">Transaction Ref ID</string>
+
+    <!-- Version 1.8.2: Pending USSD Verification & Auto-Call -->
+    <string name="pending_ussd_title">Complete Payment in USSD</string>
+    <string name="pending_ussd_subtitle">Finish the *99# call on your phone, then confirm below.</string>
+    <string name="confirm_payment_completed">Yes, Payment Successful</string>
+    <string name="retry_ussd_call">Call %1$s Again</string>
+    <string name="payment_failed_cancel">Payment Failed / Cancel</string>
+    <string name="call_ussd_button">Call *99*3#</string>
 </resources>

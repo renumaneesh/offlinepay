@@ -73,7 +73,9 @@ import com.offlinepay.ui.theme.PrimaryBlue
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
 import com.offlinepay.util.ContactNormalizer
+import com.offlinepay.util.DialerHelper
 import com.offlinepay.util.UpiParser
+import com.offlinepay.util.UssdMmiBuilder
 
 @Composable
 fun ScanScreen(
@@ -103,6 +105,22 @@ fun ScanScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var errorTitle by remember { mutableStateOf<String?>(null) }
     var showCheckBalanceDialog by remember { mutableStateOf(false) }
+
+    val balanceCallUri = remember { UssdMmiBuilder.toTelUriString("*99*3#") }
+    val balanceCallLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        DialerHelper.launchUssdCall(context, balanceCallUri)
+    }
+
+    val handleCheckBalanceCall = {
+        showCheckBalanceDialog = false
+        if (DialerHelper.hasCallPermission(context)) {
+            DialerHelper.launchUssdCall(context, balanceCallUri)
+        } else {
+            balanceCallLauncher.launch(Manifest.permission.CALL_PHONE)
+        }
+    }
 
     // Gallery Picker launcher
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -454,17 +472,17 @@ fun ScanScreen(
                 },
                 confirmButton = {
                     Button(
-                        onClick = {
-                            showCheckBalanceDialog = false
-                            val dialIntent = Intent(
-                                Intent.ACTION_DIAL,
-                                Uri.parse("tel:" + Uri.encode("*99*3#"))
-                            )
-                            context.startActivity(dialIntent)
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
+                        onClick = { handleCheckBalanceCall() },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PrimaryBlue,
+                            contentColor = DarkBackground
+                        )
                     ) {
-                        Text(text = stringResource(id = R.string.dial_ussd_button))
+                        Text(
+                            text = stringResource(id = R.string.call_ussd_button),
+                            fontWeight = FontWeight.Bold,
+                            color = DarkBackground
+                        )
                     }
                 },
                 dismissButton = {
