@@ -118,10 +118,13 @@ class MainActivity : ComponentActivity() {
                                     repository = repository,
                                     onProceedToPay = { confirmedTarget, isTrusted, riskAssessment ->
                                         val amt = confirmedTarget.amount?.toDouble() ?: 0.0
-                                        val handoffMode = if (confirmedTarget is PaymentTarget.MobileNumber) {
-                                            "Direct MMI (*99*1*1#)"
-                                        } else {
-                                            "USSD UPI (*99*1*3#)"
+                                        val handoffMode = when (confirmedTarget) {
+                                            is PaymentTarget.MobileNumber -> if (confirmedTarget.number.startsWith("99")) {
+                                                "USSD Mobile (*99*1*1#)"
+                                            } else {
+                                                "Direct MMI (*99*1*1#)"
+                                            }
+                                            is PaymentTarget.UpiId -> "USSD UPI (*99*1*3#)"
                                         }
                                         val plan = UssdMmiBuilder.buildPlan(confirmedTarget, amt, confirmedTarget.note)
 

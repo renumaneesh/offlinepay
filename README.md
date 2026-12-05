@@ -76,3 +76,4 @@ Build debug APK:
 ```
 
 The generated APK is located at `app/build/outputs/apk/debug/app-debug.apk`.
+

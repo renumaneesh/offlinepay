@@ -28,6 +28,8 @@ data class UssdExecutionPlan(
 object UssdMmiBuilder {
 
     const val USSD_ROOT = "*99#"
+    /** Shortcut MMI for Send Money (1) -> To Mobile Number (1) on NPCI *99# */
+    const val USSD_MOBILE_PATH = "*99*1*1#"
     /** Shortcut MMI for Send Money (1) -> To UPI ID (3) on NPCI *99# */
     const val USSD_UPI_PATH = "*99*1*3#"
 
@@ -114,19 +116,37 @@ object UssdMmiBuilder {
 
         return when (target) {
             is PaymentTarget.MobileNumber -> {
-                val mmi = buildDirectMobileMmi(target.number, amount, finalNote)
-                UssdExecutionPlan(
-                    dialString = mmi,
-                    dialerUri = toTelUriString(mmi),
-                    isDirectMmi = true,
-                    targetIdentifier = target.number,
-                    clipboardText = target.number,
-                    stepDescriptions = listOf(
-                        "Tap 'Open Phone Dialer' below",
-                        "Press Call on the SIM linked to your bank",
-                        "Verify details on system screen and enter your UPI PIN"
+                if (target.number.startsWith("99")) {
+                    // Targeted fallback: carrier *99# gateways strip leading '99' in chained
+                    // *99*1*1*99xxxxxxxx*amount# strings, so jump to the mobile prompt via *99*1*1#
+                    // with the 10-digit number copied to clipboard.
+                    UssdExecutionPlan(
+                        dialString = USSD_MOBILE_PATH,
+                        dialerUri = toTelUriString(USSD_MOBILE_PATH),
+                        isDirectMmi = false,
+                        targetIdentifier = target.number,
+                        clipboardText = target.number,
+                        stepDescriptions = listOf(
+                            "Dials *99*1*1# to jump directly to Mobile Number prompt",
+                            "Mobile number '${target.number}' is copied to clipboard",
+                            "Long-press the text box and tap 'Paste'",
+                            "Enter ₹${formatAmountForMmi(amount)} and your UPI PIN"
+                        )
                     )
-                )
+                } else {
+                    val mmi = buildDirectMobileMmi(target.number, amount, finalNote)
+                    UssdExecutionPlan(
+                        dialString = mmi,
+                        dialerUri = toTelUriString(mmi),
+                        isDirectMmi = true,
+                        targetIdentifier = target.number,
+                        clipboardText = target.number,
+                        stepDescriptions = listOf(
+                            "Tap 'Call & Pay' below",
+                            "Verify details on system screen and enter your UPI PIN"
+                        )
+                    )
+                }
             }
             is PaymentTarget.UpiId -> {
                 // Version 1.7: All UPI IDs route through USSD_UPI_PATH (*99*1*3#)

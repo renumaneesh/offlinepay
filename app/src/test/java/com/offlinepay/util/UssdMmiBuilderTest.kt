@@ -75,6 +75,22 @@ class UssdMmiBuilderTest {
     }
 
     @Test
+    fun `buildPlan for MobileNumber starting with 99 uses 99-1-1 fallback and copies number`() {
+        val target = PaymentTarget.MobileNumber(
+            number = "9959591427",
+            contactName = "Manishi",
+            amount = BigDecimal("1.00")
+        )
+
+        val plan = UssdMmiBuilder.buildPlan(target, 1.0)
+        assertFalse(plan.isDirectMmi)
+        assertEquals("*99*1*1#", plan.dialString)
+        assertEquals("tel:*99*1*1%23", plan.dialerUri)
+        assertEquals("9959591427", plan.targetIdentifier)
+        assertEquals("9959591427", plan.clipboardText)
+    }
+
+    @Test
     fun `buildPlan for phone-based VPA preserves UPI ID path and uses 99-1-3 MMI`() {
         val target = PaymentTarget.UpiId(
             vpa = "9876543210@paytm",
