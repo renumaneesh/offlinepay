@@ -49,10 +49,10 @@ object DialerHelper {
 
     /**
      * Launches the USSD code directly via `Intent.ACTION_CALL` when `CALL_PHONE`
-     * is granted, or falls back to `Intent.ACTION_DIAL`.
+     * is granted and [forceDial] is false, or opens the Phone dialer via `Intent.ACTION_DIAL`.
      */
-    fun launchUssdCall(context: Context, telUri: String) {
-        val action = if (hasCallPermission(context)) {
+    fun launchUssdCall(context: Context, telUri: String, forceDial: Boolean = false) {
+        val action = if (!forceDial && hasCallPermission(context)) {
             Intent.ACTION_CALL
         } else {
             Intent.ACTION_DIAL

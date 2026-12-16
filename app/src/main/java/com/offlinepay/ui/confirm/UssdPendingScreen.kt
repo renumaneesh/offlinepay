@@ -94,7 +94,7 @@ fun UssdPendingScreen(
 
     val retryCall = {
         DialerHelper.copyToClipboard(context, "OfflinePay Payee", plan.clipboardText)
-        DialerHelper.launchUssdCall(context, plan.dialerUri)
+        DialerHelper.launchUssdCall(context, plan.dialerUri, forceDial = plan.isDirectMmi)
     }
 
     val callPermissionLauncher = rememberLauncherForActivityResult(
@@ -104,7 +104,7 @@ fun UssdPendingScreen(
     }
 
     val handleRetryCall = {
-        if (DialerHelper.hasCallPermission(context)) {
+        if (plan.isDirectMmi || DialerHelper.hasCallPermission(context)) {
             retryCall()
         } else {
             callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)

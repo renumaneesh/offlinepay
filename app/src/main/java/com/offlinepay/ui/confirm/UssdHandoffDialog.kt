@@ -106,8 +106,9 @@ fun UssdHandoffDialog(
             amount = amount
         )
 
-        // 3. Directly launch system call via ACTION_CALL if granted, else ACTION_DIAL
-        DialerHelper.launchUssdCall(context, plan.dialerUri)
+        // 3. Use ACTION_DIAL for chained direct MMI (*99*1*1*mobile*amount#) so carrier VoLTE
+        // gateways don't mis-parse it; use ACTION_CALL for short menu codes (*99*1*3#, *99*1*1#).
+        DialerHelper.launchUssdCall(context, plan.dialerUri, forceDial = plan.isDirectMmi)
 
         // 4. Transition to Pending USSD screen (do NOT mark payment complete yet)
         onConfirmHandoff()
@@ -121,7 +122,7 @@ fun UssdHandoffDialog(
     }
 
     val handleInitiatePayment = {
-        if (DialerHelper.hasCallPermission(context)) {
+        if (plan.isDirectMmi || DialerHelper.hasCallPermission(context)) {
             executeCallHandoff()
         } else {
             callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
