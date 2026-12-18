@@ -60,7 +60,7 @@ class UssdMmiBuilderTest {
     }
 
     @Test
-    fun `buildPlan for MobileNumber target generates direct MMI plan`() {
+    fun `buildPlan for MobileNumber target uses 99-1-1 and copies number to clipboard`() {
         val target = PaymentTarget.MobileNumber(
             number = "9876543210",
             contactName = "Suresh",
@@ -68,8 +68,10 @@ class UssdMmiBuilderTest {
         )
 
         val plan = UssdMmiBuilder.buildPlan(target, 350.0, "Tea")
-        assertTrue(plan.isDirectMmi)
-        assertEquals("*99*1*1*9876543210*350*Tea#", plan.dialString)
+        assertFalse(plan.isDirectMmi)
+        assertEquals("*99*1*1#", plan.dialString)
+        assertEquals("tel:*99*1*1%23", plan.dialerUri)
+        assertEquals("9876543210", plan.targetIdentifier)
         assertEquals("9876543210", plan.clipboardText)
         assertTrue(plan.stepDescriptions.isNotEmpty())
     }
