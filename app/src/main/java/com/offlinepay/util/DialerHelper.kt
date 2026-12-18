@@ -51,16 +51,19 @@ object DialerHelper {
      * Launches the USSD code directly via `Intent.ACTION_CALL` when `CALL_PHONE`
      * is granted, or falls back to `Intent.ACTION_DIAL`.
      */
-    fun launchUssdCall(context: Context, telUri: String) {
-        val action = if (hasCallPermission(context)) {
-            Intent.ACTION_CALL
-        } else {
-            Intent.ACTION_DIAL
+    fun launchUssdCall(context: Context, telUri: String): Boolean {
+        fun open(action: String): Boolean = try {
+            context.startActivity(Intent(action, Uri.parse(telUri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: android.content.ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
         }
-        val intent = Intent(action, Uri.parse(telUri)).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        context.startActivity(intent)
+        if (hasCallPermission(context) && open(Intent.ACTION_CALL)) return true
+        if (open(Intent.ACTION_DIAL)) return true
+        Toast.makeText(context, "Cannot open the dialer. Dial *99# manually.", Toast.LENGTH_LONG).show()
+        return false
     }
 }
 

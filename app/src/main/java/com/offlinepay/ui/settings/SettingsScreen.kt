@@ -533,7 +533,7 @@ private fun SettingsCard(
 private fun exportTransactionsToCsv(context: Context, transactions: List<TransactionEntity>) {
     val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     val csvBuilder = StringBuilder()
-    csvBuilder.appendLine("Transaction ID,Payee Name,Identifier,Payee Type,Amount (INR),Risk Level,Handoff Mode,Date Time,Note")
+    csvBuilder.appendLine("Transaction ID,Payee Name,Identifier,Payee Type,Amount (INR),Status,Risk Level,Handoff Mode,Date Time,Note")
 
     for (tx in transactions) {
         val dateStr = sdf.format(Date(tx.timestamp))
@@ -542,9 +542,14 @@ private fun exportTransactionsToCsv(context: Context, transactions: List<Transac
         val line = listOf(
             tx.id.toString(),
             "\"$cleanName\"",
-            "\"${tx.payeeId}\"",
+            "\"${tx.originalIdentifier}\"",
             tx.payeeType.name,
             tx.amount.toString(),
+            when {
+                tx.pending -> "Pending"
+                tx.userConfirmed -> "User confirmed"
+                else -> "Failed or cancelled"
+            },
             tx.riskLevel.name,
             "\"${tx.handoffMode}\"",
             "\"$dateStr\"",

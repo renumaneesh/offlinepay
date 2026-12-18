@@ -44,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -80,6 +81,7 @@ import java.util.Locale
 @Composable
 fun HistoryScreen(
     repository: PaymentRepository,
+    onReview: (TransactionEntity) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -160,7 +162,9 @@ fun HistoryScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                 }
                 items(transactions, key = { it.id }) { tx ->
-                    TransactionItemCard(transaction = tx)
+                    TransactionItemCard(transaction = tx, modifier = if (tx.pending) {
+                        Modifier.clickable { onReview(tx) }
+                    } else Modifier)
                 }
                 item {
                     Spacer(modifier = Modifier.height(24.dp))
@@ -222,9 +226,9 @@ private fun TransactionItemCard(
     }
 
     val (badgeText, badgeColor, containerColor) = when (transaction.riskLevel) {
-        RiskLevel.LOW -> Triple("LOW RISK", RiskLow, RiskLowContainer)
-        RiskLevel.MEDIUM -> Triple("MODERATE", RiskMedium, RiskMediumContainer)
-        RiskLevel.HIGH -> Triple("HIGH RISK", RiskHigh, RiskHighContainer)
+        RiskLevel.LOW -> Triple("Low risk", RiskLow, RiskLowContainer)
+        RiskLevel.MEDIUM -> Triple("Moderate risk", RiskMedium, RiskMediumContainer)
+        RiskLevel.HIGH -> Triple("High risk", RiskHigh, RiskHighContainer)
     }
 
     Surface(
@@ -350,10 +354,14 @@ private fun TransactionItemCard(
                 }
 
                 Text(
-                    text = transaction.handoffMode,
+                    text = when {
+                        transaction.pending -> "Review pending payment →"
+                        transaction.userConfirmed -> "Confirmed by you"
+                        else -> "Failed or cancelled"
+                    },
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextMuted
+                    color = if (transaction.pending) RiskMedium else TextMuted
                 )
             }
         }

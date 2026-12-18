@@ -80,6 +80,7 @@ fun UssdPendingScreen(
     plan: UssdExecutionPlan,
     onPaymentCompleted: () -> Unit,
     onPaymentCancelled: () -> Unit,
+    onCheckLater: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -92,6 +93,7 @@ fun UssdPendingScreen(
         is PaymentTarget.MobileNumber -> Pair(target.contactName ?: target.number, target.number)
     }
 
+    var showRetry by remember { mutableStateOf(false) }
     val retryCall = {
         DialerHelper.copyToClipboard(context, "OfflinePay Payee", plan.clipboardText)
         DialerHelper.launchUssdCall(context, plan.dialerUri)
@@ -111,6 +113,26 @@ fun UssdPendingScreen(
         }
     }
 
+    if (showRetry) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRetry = false },
+            title = { Text("Check before retrying") },
+            text = { Text("If you were debited or are unsure, check your bank activity first. Calling again can send another payment.") },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { showRetry = false; handleRetryCall() }) { Text("Retry shortcut") }
+                    TextButton(onClick = {
+                        showRetry = false
+                        com.offlinepay.util.PaymentNotificationHelper.clearNotification(context)
+                        DialerHelper.copyToClipboard(context, "OfflinePay payee", plan.clipboardText)
+                        DialerHelper.launchUssdCall(context, com.offlinepay.util.UssdMmiBuilder.toTelUriString("*99#"))
+                    }) { Text("Open *99# menu") }
+                    TextButton(onClick = { showRetry = false }) { Text("Go back") }
+                }
+            }
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -128,7 +150,7 @@ fun UssdPendingScreen(
         ) {
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Pending Indicator (amber hourglass, distinct from green success checkmark)
+            // Awaiting a user-reported outcome
             Box(
                 modifier = Modifier
                     .size(76.dp)
@@ -278,7 +300,7 @@ fun UssdPendingScreen(
             }
 
             OutlinedButton(
-                onClick = { handleRetryCall() },
+                onClick = { showRetry = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -300,6 +322,7 @@ fun UssdPendingScreen(
                 )
             }
 
+            TextButton(onClick = onCheckLater) { Text("Check later in History") }
             TextButton(
                 onClick = onPaymentCancelled,
                 modifier = Modifier.fillMaxWidth()

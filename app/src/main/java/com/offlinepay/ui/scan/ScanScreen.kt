@@ -50,6 +50,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -202,48 +205,26 @@ fun ScanScreen(
         )
     }
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(DarkBackground)
     ) {
-        if (hasCameraPermission) {
-            CameraPreview(
-                isTorchEnabled = isTorchEnabled,
-                onBarcodeDetected = handleScannedBarcode,
-                modifier = Modifier.fillMaxSize()
-            )
-            ViewfinderOverlay(modifier = Modifier.fillMaxSize())
-        } else {
-            CameraPermissionRationale(
-                onRequestPermission = {
-                    permissionLauncher.launch(Manifest.permission.CAMERA)
-                },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
         // Top Navigation Header with statusBarsPadding
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(top = 16.dp, start = 16.dp, end = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(id = R.string.app_name),
                     color = TextPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Offline Assistant",
-                    color = AccentCyan,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
                 )
             }
 
@@ -252,9 +233,9 @@ fun ScanScreen(
                     IconButton(
                         onClick = { isTorchEnabled = !isTorchEnabled },
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .background(
-                                color = if (isTorchEnabled) AccentCyan else Color(0x99141A29),
+                                color = if (isTorchEnabled) AccentCyan else DarkBackground,
                                 shape = CircleShape
                             )
                     ) {
@@ -271,8 +252,8 @@ fun ScanScreen(
                 IconButton(
                     onClick = onNavigateToHistory,
                     modifier = Modifier
-                        .size(44.dp)
-                        .background(Color(0x99141A29), CircleShape)
+                        .size(48.dp)
+                        .background(DarkBackground, CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Default.History,
@@ -284,8 +265,8 @@ fun ScanScreen(
                 IconButton(
                     onClick = onNavigateToSettings,
                     modifier = Modifier
-                        .size(44.dp)
-                        .background(Color(0x99141A29), CircleShape)
+                        .size(48.dp)
+                        .background(DarkBackground, CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Settings,
@@ -296,13 +277,38 @@ fun ScanScreen(
             }
         }
 
+        Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            if (hasCameraPermission) {
+                CameraPreview(
+                    isTorchEnabled = isTorchEnabled,
+                    onBarcodeDetected = handleScannedBarcode,
+                    modifier = Modifier.fillMaxSize()
+                )
+                ViewfinderOverlay(modifier = Modifier.fillMaxSize())
+            } else {
+                CameraPermissionRationale(
+                    onRequestPermission = {
+                        permissionLauncher.launch(Manifest.permission.CAMERA)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+        if (hasCameraPermission) {
+            Text(
+                stringResource(R.string.align_qr_hint),
+                modifier = Modifier.fillMaxWidth().background(DarkSurface).padding(top = 16.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = TextPrimary, fontSize = 15.sp
+            )
+        }
         // Bottom Action Controls with navigationBarsPadding
         Column(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .background(DarkSurface)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp, start = 20.dp, end = 20.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -316,9 +322,10 @@ fun ScanScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = DarkSurface,
+                        containerColor = com.offlinepay.ui.theme.PrimaryBlueDark,
                         contentColor = TextPrimary
                     )
                 ) {
@@ -326,7 +333,7 @@ fun ScanScreen(
                         imageVector = Icons.Default.PhotoLibrary,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = AccentCyan
+                        tint = TextPrimary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -348,9 +355,10 @@ fun ScanScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = DarkSurface,
+                        containerColor = com.offlinepay.ui.theme.PrimaryBlueDark,
                         contentColor = TextPrimary
                     )
                 ) {
@@ -358,7 +366,7 @@ fun ScanScreen(
                         imageVector = Icons.Default.Contacts,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = AccentCyan
+                        tint = TextPrimary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -369,15 +377,16 @@ fun ScanScreen(
                 }
             }
 
-            // Check Bank Balance Button (*99*3#)
+            // Check Bank Balance Button *99*3#
             FilledTonalButton(
                 onClick = { showCheckBalanceDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(10.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = DarkSurface.copy(alpha = 0.95f),
+                    containerColor = DarkSurface,
                     contentColor = TextPrimary
                 ),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentCyan.copy(alpha = 0.4f))
@@ -386,7 +395,7 @@ fun ScanScreen(
                     imageVector = Icons.Default.AccountBalance,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
-                    tint = AccentCyan
+                    tint = TextPrimary
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
@@ -397,7 +406,7 @@ fun ScanScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "(*99*3#)",
+                    text = "*99*3#",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = AccentCyan
@@ -564,7 +573,7 @@ private fun CameraPermissionRationale(
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkSurfaceBorder)
         ) {
             Column(
-                modifier = Modifier.padding(28.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -612,7 +621,7 @@ private fun CameraPermissionRationale(
                         text = stringResource(id = R.string.grant_permission),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = DarkBackground
                     )
                 }
             }

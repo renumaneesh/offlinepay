@@ -19,6 +19,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val paymentRepository: PaymentRepository by lazy {
         PaymentRepositoryImpl(
+            database = database,
             transactionDao = database.transactionDao(),
             payeeDao = database.payeeDao()
         )

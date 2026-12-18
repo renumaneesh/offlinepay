@@ -155,7 +155,8 @@ fun ConfirmationScreen(
         }
     }
 
-    val isProceedEnabled = amountValidationResult is AmountValidation.Valid
+    val isProceedEnabled = amountValidationResult is AmountValidation.Valid &&
+        !riskAssessment.isUssdLimitExceeded && (repository == null || payeeMetrics != null)
     val scrollState = rememberScrollState()
 
     val (payeeName, payeeId, isUpiTarget, note) = when (target) {
@@ -462,7 +463,7 @@ fun ConfirmationScreen(
             }
         }
 
-        // 4. On-Device AI Fraud Risk Banner (Dynamic Real-time Evaluation)
+        // 4. Local payment checks
         RiskBanner(
             riskLevel = when (riskAssessment.riskLevel) {
                 RiskLevel.LOW -> DisplayRiskLevel.LOW

@@ -71,19 +71,9 @@ object PaymentNotificationHelper {
         val formattedAmt = UssdMmiBuilder.formatAmountForMmi(amount)
         val title = "OfflinePay: ₹$formattedAmt to $payeeName"
 
-        val bodyText = if (plan.isDirectMmi) {
-            "Dialing direct MMI (${plan.dialString}). Check phone screen and enter UPI PIN."
-        } else {
-            "Step: 1 (Send Money) → 3 (UPI ID) → Paste '${plan.targetIdentifier}' → Enter ₹$formattedAmt → PIN"
-        }
-
-        val bigText = buildString {
-            appendLine(bodyText)
-            appendLine()
-            for ((idx, step) in plan.stepDescriptions.withIndex()) {
-                appendLine("${idx + 1}. $step")
-            }
-        }
+        val type = if (plan.dialString == UssdMmiBuilder.USSD_MOBILE_PATH) "mobile number" else "UPI ID"
+        val bodyText = "Paste the $type ${plan.targetIdentifier} and check the recipient."
+        val bigText = "$bodyText Enter ₹$formattedAmt when prompted."
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)

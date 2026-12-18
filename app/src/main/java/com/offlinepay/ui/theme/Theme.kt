@@ -11,7 +11,11 @@ import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryBlue,
-    onPrimary = TextPrimary,
+    onPrimary = DarkBackground,
+    error = RiskHigh,
+    onError = DarkBackground,
+    errorContainer = RiskHighContainer,
+    onErrorContainer = RiskHigh,
     primaryContainer = PrimaryBlueDark,
     onPrimaryContainer = TextPrimary,
     secondary = AccentCyan,

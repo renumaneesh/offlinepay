@@ -26,5 +26,9 @@ data class TransactionEntity(
     val riskReasons: List<String>,
     val handoffMode: String,
     val userConfirmed: Boolean,
-    val refId: String? = null
+    val refId: String? = null,
+    @androidx.room.ColumnInfo(defaultValue = "0") val pending: Boolean = false,
+    val confirmedAt: Long? = null,
+    @androidx.room.ColumnInfo(defaultValue = "0") val deferred: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "0") val trustOnConfirmation: Boolean = false
 )

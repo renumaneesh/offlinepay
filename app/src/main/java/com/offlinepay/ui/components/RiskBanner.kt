@@ -1,18 +1,12 @@
 package com.offlinepay.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -24,22 +18,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinepay.R
 import com.offlinepay.ui.theme.DarkSurface
-import com.offlinepay.ui.theme.DarkSurfaceElevated
 import com.offlinepay.ui.theme.RiskHigh
 import com.offlinepay.ui.theme.RiskHighContainer
 import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.RiskLowContainer
 import com.offlinepay.ui.theme.RiskMedium
 import com.offlinepay.ui.theme.RiskMediumContainer
-import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
 
 enum class DisplayRiskLevel {
@@ -77,9 +67,8 @@ fun RiskBanner(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = DarkSurface,
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, statusColor.copy(alpha = 0.5f))
+        shape = RoundedCornerShape(10.dp),
+        color = DarkSurface
     ) {
         Column(
             modifier = Modifier
@@ -87,78 +76,13 @@ fun RiskBanner(
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header: Shield Icon + Title + Non-wrapping Pill Badge
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier.weight(1f, fill = false),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .background(containerColor, CircleShape)
-                            .border(1.5.dp, statusColor, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = statusColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    Column {
-                        Text(
-                            text = stringResource(id = R.string.ai_safety_check_title),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "Offline Fraud Shield",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = statusColor
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Non-wrapping Horizontal Risk Badge Pill
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = containerColor,
-                    border = androidx.compose.foundation.BorderStroke(1.2.dp, statusColor)
-                ) {
-                    Text(
-                        text = stringResource(id = labelRes),
-                        color = statusColor,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                    )
-                }
+                Icon(icon, null, tint = statusColor, modifier = Modifier.size(20.dp))
+                Text(stringResource(labelRes), color = statusColor, fontWeight = FontWeight.SemiBold)
             }
-
-            // Divider / Subtle highlight bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(statusColor.copy(alpha = 0.2f))
-            )
 
             // Explanatory Reason or Safe Status
             if (reasons.isNotEmpty()) {

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +25,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -63,7 +61,6 @@ import com.offlinepay.ui.theme.DarkSurface
 import com.offlinepay.ui.theme.DarkSurfaceBorder
 import com.offlinepay.ui.theme.DarkSurfaceElevated
 import com.offlinepay.ui.theme.PrimaryBlue
-import com.offlinepay.ui.theme.RiskLow
 import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
@@ -73,7 +70,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Ultra-minimal payment success screen for merchant proof.
+ * Personal record based on the user’s reported outcome.
  *
  * Displays payment verification details with option to record the
  * real NPCI / bank reference ID (RefId) seen on the USSD screen.
@@ -114,15 +111,15 @@ fun PaymentSuccessScreen(
         }
     }
 
-    val copyProofToClipboard = {
+    val copyRecordToClipboard = {
         val refString = currentRefId ?: "Pending"
         val payee = when (target) {
             is PaymentTarget.UpiId -> "${target.name ?: "Payee"} (${target.vpa})"
             is PaymentTarget.MobileNumber -> "${target.contactName ?: "Contact"} (${target.number})"
         }
-        val text = "Payment Proof: ₹${String.format(Locale.US, "%.2f", amount)} to $payee. Ref: $refString"
+        val text = "Personal record (self-reported, unverified): ₹${String.format(Locale.US, "%.2f", amount)} to $payee. Ref: $refString"
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Payment Proof", text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Payment record", text))
         Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
     }
 
@@ -161,8 +158,8 @@ fun PaymentSuccessScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = "Success",
+                    imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
+                    contentDescription = null,
                     tint = PrimaryBlue,
                     modifier = Modifier.size(40.dp)
                 )
@@ -172,13 +169,13 @@ fun PaymentSuccessScreen(
 
             // Status Caption
             Text(
-                text = "Payment Sent",
+                text = "Payment recorded",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
             Text(
-                text = "via NPCI *99# USSD",
+                text = "Confirmed by you · Not verified by the bank",
                 fontSize = 12.sp,
                 color = PrimaryBlue,
                 fontWeight = FontWeight.SemiBold
@@ -199,7 +196,7 @@ fun PaymentSuccessScreen(
 
             // Payee Name
             Text(
-                text = "Paid to $payeeName",
+                text = "To $payeeName",
                 fontSize = 15.sp,
                 color = TextSecondary,
                 fontWeight = FontWeight.Medium,
@@ -249,7 +246,7 @@ fun PaymentSuccessScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Date & Time",
+                            text = "Started",
                             fontSize = 13.sp,
                             color = TextMuted,
                             fontWeight = FontWeight.Medium
@@ -280,7 +277,7 @@ fun PaymentSuccessScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Bank Ref ID (UTR)",
+                                    text = "Reference you entered",
                                     fontSize = 12.sp,
                                     color = TextMuted,
                                     fontWeight = FontWeight.Medium
@@ -295,14 +292,14 @@ fun PaymentSuccessScreen(
                             }
 
                             IconButton(
-                                onClick = { copyProofToClipboard() },
+                                onClick = { copyRecordToClipboard() },
                                 modifier = Modifier
                                     .size(36.dp)
                                     .background(DarkSurfaceElevated, CircleShape)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = "Copy Proof",
+                                    contentDescription = "Copy record",
                                     tint = PrimaryBlue,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -391,7 +388,7 @@ fun PaymentSuccessScreen(
 
             // Subtle Notice for Merchant
             Text(
-                text = "Recipient can verify credit via *99*3# on registered phone",
+                text = "Ask the recipient to check their bank account for the credit.",
                 fontSize = 11.sp,
                 color = TextMuted,
                 textAlign = TextAlign.Center

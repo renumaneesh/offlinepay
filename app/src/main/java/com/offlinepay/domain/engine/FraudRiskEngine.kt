@@ -58,6 +58,7 @@ object FraudRiskEngine {
             )
         }
 
+        var minimumRisk = 0f
         // 2. Suspicious Phishing VPA Patterns
         if (target is PaymentTarget.UpiId) {
             val vpaUsername = target.vpa.substringBefore("@").lowercase(Locale.ROOT)
@@ -65,6 +66,7 @@ object FraudRiskEngine {
                 vpaUsername.contains(keyword)
             }
             if (matchedVpaWord != null) {
+                minimumRisk = 0.70f
                 score += 0.45f
                 reasons.add("Payee ID contains '$matchedVpaWord' (frequently seen in impersonation scams)")
             }
@@ -77,6 +79,7 @@ object FraudRiskEngine {
                 noteLower.contains(keyword)
             }
             if (matchedNoteWord != null) {
+                minimumRisk = max(minimumRisk, 0.35f)
                 score += 0.25f
                 reasons.add("Note contains suspicious keyword '$matchedNoteWord'")
             }
@@ -113,7 +116,7 @@ object FraudRiskEngine {
         if (isTrusted) {
             // Significant trust bonus
             score -= 0.35f
-            reasons.add(0, "Trusted Payee (Marked safe on this device)")
+            reasons.add(0, "Trusted Payee · marked by you")
         } else if (metrics == null || metrics.isNewPayee) {
             if (amount != null && amount >= 2000.0) {
                 score += 0.20f
@@ -128,7 +131,7 @@ object FraudRiskEngine {
         }
 
         // Clamp final score between 0.0f and 1.0f
-        val finalScore = max(0.0f, min(1.0f, score))
+        val finalScore = max(minimumRisk, min(1.0f, score))
 
         // Determine Level
         val level = when {
@@ -140,7 +143,7 @@ object FraudRiskEngine {
         // Default explanatory message if safe and clean
         if (reasons.isEmpty() || (reasons.size == 1 && isTrusted)) {
             if (reasons.isEmpty()) {
-                reasons.add("Payee format verified offline. Safe to proceed.")
+                reasons.add("Check the recipient before paying.")
             }
         }
 

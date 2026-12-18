@@ -19,10 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PhoneForwarded
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,11 +37,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,7 +57,6 @@ import com.offlinepay.ui.theme.TextMuted
 import com.offlinepay.ui.theme.TextPrimary
 import com.offlinepay.ui.theme.TextSecondary
 import com.offlinepay.util.DialerHelper
-import com.offlinepay.util.PaymentNotificationHelper
 import com.offlinepay.util.UssdExecutionPlan
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,39 +88,16 @@ fun UssdHandoffDialog(
         }
     }
 
-    val executeCallHandoff = {
-        // 1. Copy identifier to clipboard automatically
-        DialerHelper.copyToClipboard(
-            context = context,
-            label = "OfflinePay Payee",
-            text = plan.clipboardText
-        )
-
-        // 2. Post status bar helper notification
-        PaymentNotificationHelper.showPaymentGuide(
-            context = context,
-            plan = plan,
-            payeeName = payeeName,
-            amount = amount
-        )
-
-        // 3. Directly launch system call via ACTION_CALL if granted, else ACTION_DIAL
-        DialerHelper.launchUssdCall(context, plan.dialerUri)
-
-        // 4. Transition to Pending USSD screen (do NOT mark payment complete yet)
-        onConfirmHandoff()
-    }
-
     val callPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { _ ->
         // Proceed with call regardless of grant (falls back to ACTION_DIAL if denied)
-        executeCallHandoff()
+        onConfirmHandoff()
     }
 
     val handleInitiatePayment = {
         if (DialerHelper.hasCallPermission(context)) {
-            executeCallHandoff()
+            onConfirmHandoff()
         } else {
             callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
         }
@@ -132,56 +107,17 @@ fun UssdHandoffDialog(
         onDismissRequest = onDismiss,
         modifier = modifier.fillMaxWidth(),
         containerColor = DarkSurface,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(14.dp),
         title = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(PrimaryBlue.copy(alpha = 0.15f), CircleShape)
-                        .border(1.5.dp, PrimaryBlue, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (plan.isDirectMmi) Icons.Default.Bolt else Icons.Default.Phone,
-                        contentDescription = null,
-                        tint = PrimaryBlue,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-
-                Text(
-                    text = if (plan.isDirectMmi) {
-                        stringResource(id = R.string.ussd_direct_title)
-                    } else {
-                        stringResource(id = R.string.ussd_interactive_title)
-                    },
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    textAlign = TextAlign.Center
-                )
-
-                Text(
-                    text = if (plan.isDirectMmi) {
-                        stringResource(id = R.string.ussd_direct_badge)
-                    } else {
-                        stringResource(id = R.string.ussd_interactive_badge)
-                    },
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (plan.isDirectMmi) RiskLow else PrimaryBlue,
-                    letterSpacing = 0.5.sp
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("₹${com.offlinepay.util.UssdMmiBuilder.formatAmountForMmi(amount)}", color = PrimaryBlue,
+                    fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+                Text(payeeName, color = TextPrimary, fontSize = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Dial String Card with Copy Button
@@ -200,19 +136,18 @@ fun UssdHandoffDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(id = R.string.dial_code_label),
+                                text = if (isCopied) stringResource(R.string.copied_to_clipboard) else "Recipient",
                                 fontSize = 11.sp,
                                 color = TextMuted,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = plan.dialString,
+                                text = plan.clipboardText,
                                 fontSize = 16.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 color = PrimaryBlue,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = true
                             )
                         }
 
@@ -304,7 +239,7 @@ fun UssdHandoffDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Call & Pay ${plan.dialString}",
+                    text = "Open ${plan.dialString}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkBackground

@@ -8,13 +8,10 @@ OfflinePay is a 100% offline Android UPI payment assistant built with Kotlin and
 - **Offline QR & Contact Target Resolution**:
   - CameraX + bundled ML Kit barcode scanning (`ScanScreen`) with flashlight toggle and gallery QR import.
   - Contact picker (`ACTION_PICK`) without requiring `READ_CONTACTS` permission.
-- **Smart USSD (`*99#`) Payment Handoff**:
-  - UPI IDs route directly via `*99*1*3#` (`UssdMmiBuilder.USSD_UPI_PATH`) with automatic clipboard copy so merchant VPAs and soundboxes are preserved.
-  - Mobile numbers route via direct MMI `*99*1*1*{mobile}*{amount}#`.
-  - Direct auto-dialing via `Intent.ACTION_CALL` (with `Intent.ACTION_DIAL` fallback if `CALL_PHONE` permission is denied) for both payments and `*99*3#` balance checks.
-- **Post-Call Verification & Minimal Receipt**:
-  - `UssdPendingScreen` holds until the user confirms USSD completion before recording the transaction.
-  - `PaymentSuccessScreen` provides a minimal merchant proof card and allows saving the real NPCI/bank Reference ID (RefId/UTR) from the USSD confirmation dialog.
+- **USSD handoff** uses `*99*1*3#` for UPI IDs and `*99*1*1#` for contacts. The app copies the recipient for pasting into the phone prompt. If a shortcut fails, the retry dialog offers the `*99#` menu.
+- **Payment history** stores each attempt before opening the dialer. Interrupted attempts reopen without redialing. Choose **Check later in History** to defer the decision. Tap a pending record to review it.
+- **Duplicate warnings** appear for the same normalized recipient and amount when an attempt is pending or was confirmed in the last ten minutes. Check bank activity before retrying.
+- **Personal records** show user-reported outcomes. OfflinePay cannot verify a bank transfer or an entered reference. Only user-confirmed payments count toward spending and payee statistics.
 - **On-Device Fraud Risk Engine (`FraudRiskEngine`)**:
   - Evaluates NPCI's ₹5,000 USSD limit, suspicious VPA/note keywords, historical spend anomalies, velocity checks, and trusted-payee overrides locally using Room.
 - **Local History, Preferences & Localization**:
@@ -23,11 +20,11 @@ OfflinePay is a 100% offline Android UPI payment assistant built with Kotlin and
 ## Tech Stack
 
 - **Language**: Kotlin
-- **UI**: Jetpack Compose + Material 3 (dark minimalist theme)
+- **UI**: Jetpack Compose + Material 3 (navy background, blue controls and amber warnings)
 - **Local Storage**: Room + DataStore Preferences
 - **Scanning**: CameraX + ML Kit Barcode Scanning (bundled)
 - **SDK**: `minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`
-- **Current Version**: `1.8.2` (`versionCode = 10`)
+- **Current Version**: `1.9.0` (`versionCode = 14`)
 
 ## Permissions Declared
 

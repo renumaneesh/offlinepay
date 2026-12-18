@@ -2,11 +2,11 @@
     <string name="app_name">OfflinePay</string>
     <string name="scan_qr_title">Scan UPI QR</string>
     <string name="scan_qr_subtitle">Hold viewfinder over any merchant or personal UPI QR code</string>
-    <string name="scan_from_gallery">Scan from Gallery</string>
-    <string name="pay_to_contact">Pay to Contact</string>
+    <string name="scan_from_gallery">Gallery</string>
+    <string name="pay_to_contact">Pay contact</string>
     <string name="torch_on">Turn Torch On</string>
     <string name="torch_off">Turn Torch Off</string>
-    <string name="align_qr_hint">Align QR code inside the frame</string>
+    <string name="align_qr_hint">Scan a UPI QR code</string>
 
     <!-- Camera Permission -->
     <string name="camera_permission_required">Camera Permission Required</string>
@@ -39,14 +39,14 @@
 
     <!-- Trusted Payee -->
     <string name="trust_payee_title">Mark Payee as Trusted</string>
-    <string name="trust_payee_desc">Marks this payee as safe for future transactions</string>
+    <string name="trust_payee_desc">Remember this recipient on this device</string>
 
     <!-- Risk Banner Placeholder (Phase 4 Hook) -->
-    <string name="ai_safety_check_title">On-Device AI Safety Check</string>
-    <string name="risk_level_low">LOW RISK</string>
-    <string name="risk_level_medium">MODERATE RISK</string>
-    <string name="risk_level_high">HIGH RISK WARNING</string>
-    <string name="risk_banner_safe_desc">Payee format validated offline. Safe to proceed.</string>
+    <string name="ai_safety_check_title">Payment checks</string>
+    <string name="risk_level_low">Low risk</string>
+    <string name="risk_level_medium">Review payment</string>
+    <string name="risk_level_high">High risk</string>
+    <string name="risk_banner_safe_desc">Check the recipient before paying.</string>
 
     <!-- Action Buttons -->
     <string name="proceed_to_pay">Proceed to Pay</string>
@@ -125,10 +125,10 @@
     <string name="captured_ref_id_label">Transaction Ref ID</string>
 
     <!-- Version 1.8.2: Pending USSD Verification & Auto-Call -->
-    <string name="pending_ussd_title">Complete Payment in USSD</string>
-    <string name="pending_ussd_subtitle">Finish the *99# call on your phone, then confirm below.</string>
-    <string name="confirm_payment_completed">Yes, Payment Successful</string>
+    <string name="pending_ussd_title">Did the payment go through?</string>
+    <string name="pending_ussd_subtitle">Check the result in your bank message before recording this payment.</string>
+    <string name="confirm_payment_completed">I paid this amount</string>
     <string name="retry_ussd_call">Call %1$s Again</string>
-    <string name="payment_failed_cancel">Payment Failed / Cancel</string>
+    <string name="payment_failed_cancel">Failed or cancelled</string>
     <string name="call_ussd_button">Call *99*3#</string>
 </resources>

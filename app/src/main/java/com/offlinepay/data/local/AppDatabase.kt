@@ -15,7 +15,7 @@ import com.offlinepay.data.local.entity.TransactionEntity
         TransactionEntity::class,
         PayeeEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -25,6 +25,15 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun payeeDao(): PayeeDao
 
     companion object {
+        val migration3To4 = object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN confirmedAt INTEGER")
+                db.execSQL("ALTER TABLE transactions ADD COLUMN deferred INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE transactions ADD COLUMN pending INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE transactions ADD COLUMN trustOnConfirmation INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -34,7 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "offlinepay.db"
-                ).fallbackToDestructiveMigration().build()
+                ).addMigrations(migration3To4).fallbackToDestructiveMigrationFrom(1, 2).build()
                 INSTANCE = instance
                 instance
             }

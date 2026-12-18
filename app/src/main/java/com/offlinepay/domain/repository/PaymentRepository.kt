@@ -1,7 +1,6 @@
 package com.offlinepay.domain.repository
 
 import com.offlinepay.data.local.entity.PayeeEntity
-import com.offlinepay.data.local.entity.RiskLevel
 import com.offlinepay.data.local.entity.TransactionEntity
 import com.offlinepay.domain.model.PaymentTarget
 import kotlinx.coroutines.flow.Flow
@@ -17,18 +16,15 @@ data class PayeeMetrics(
 
 interface PaymentRepository {
     fun getAllTransactions(): Flow<List<TransactionEntity>>
-    suspend fun recordTransaction(
+    suspend fun latestPending(): TransactionEntity?
+    suspend fun beginPayment(
         target: PaymentTarget,
-        amount: Double,
-        riskScore: Float,
-        riskLevel: RiskLevel,
-        riskReasons: List<String>,
-        handoffMode: String,
-        userConfirmed: Boolean,
-        isTrusted: Boolean,
-        timestamp: Long = System.currentTimeMillis(),
-        refId: String? = null
-    ): Long
+        risk: com.offlinepay.domain.model.RiskAssessment,
+        trusted: Boolean,
+        allowDuplicate: Boolean
+    ): TransactionEntity?
+    suspend fun deferPayment(id: Long)
+    suspend fun resolvePayment(id: Long, paid: Boolean): Boolean
     suspend fun updateTransactionRefId(id: Long, refId: String)
     suspend fun getTransactionById(id: Long): TransactionEntity?
     suspend fun getPayeeMetrics(target: PaymentTarget): PayeeMetrics

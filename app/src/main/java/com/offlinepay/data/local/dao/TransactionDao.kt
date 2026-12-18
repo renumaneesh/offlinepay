@@ -10,7 +10,20 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TransactionDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Query("SELECT * FROM transactions WHERE pending = 1 AND deferred = 0 ORDER BY id DESC LIMIT 1")
+    suspend fun latestPending(): TransactionEntity?
+
+    @Query("""SELECT EXISTS(SELECT 1 FROM transactions WHERE payeeId = :payeeId
+        AND amount = :amount AND (pending = 1 OR (userConfirmed = 1 AND COALESCE(confirmedAt, timestamp) >= :since)))""")
+    suspend fun hasDuplicate(payeeId: String, amount: Double, since: Long): Boolean
+
+    @Query("UPDATE transactions SET deferred = 1 WHERE id = :id AND pending = 1")
+    suspend fun defer(id: Long)
+
+    @Query("UPDATE transactions SET pending = 0, confirmedAt = :confirmedAt, userConfirmed = :paid WHERE id = :id AND pending = 1")
+    suspend fun resolve(id: Long, paid: Boolean, confirmedAt: Long?): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransaction(transaction: TransactionEntity): Long
 
     @Query("SELECT * FROM transactions ORDER BY timestamp DESC")

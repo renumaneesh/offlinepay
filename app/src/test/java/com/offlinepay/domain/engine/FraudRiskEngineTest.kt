@@ -10,6 +10,20 @@ import org.junit.Test
 import java.math.BigDecimal
 
 class FraudRiskEngineTest {
+    @Test
+    fun trustedPayeeCannotHideImpersonationWarning() {
+        val target = PaymentTarget.UpiId("sbihelpdesk.care@ybl", "Support", BigDecimal.TEN)
+        val result = FraudRiskEngine.evaluate(target, 10.0, null, null, true)
+        assertEquals(RiskLevel.HIGH, result.riskLevel)
+    }
+
+    @Test
+    fun trustedPayeeCannotHideSuspiciousNote() {
+        val target = PaymentTarget.MobileNumber("9876543210", null, BigDecimal.TEN)
+        val result = FraudRiskEngine.evaluate(target, 10.0, "Claim lottery prize refund", null, true)
+        assertEquals(RiskLevel.MEDIUM, result.riskLevel)
+    }
+
 
     @Test
     fun `clean payee with normal amount evaluates to LOW risk`() {

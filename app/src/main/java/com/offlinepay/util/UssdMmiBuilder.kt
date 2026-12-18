@@ -125,10 +125,9 @@ object UssdMmiBuilder {
                     targetIdentifier = target.number,
                     clipboardText = target.number,
                     stepDescriptions = listOf(
-                        "Dials *99*1*1# to jump directly to Mobile Number prompt",
-                        "Mobile number '${target.number}' is copied to clipboard",
-                        "Long-press the text box and tap 'Paste'",
-                        "Enter ₹${formatAmountForMmi(amount)} and your UPI PIN"
+                        "Open the call to copy the mobile number.",
+                        "Paste it into the prompt and check the recipient.",
+                        "Enter ₹${formatAmountForMmi(amount)} and follow the bank prompts."
                     )
                 )
             }
@@ -143,10 +142,9 @@ object UssdMmiBuilder {
                     targetIdentifier = target.vpa,
                     clipboardText = target.vpa,
                     stepDescriptions = listOf(
-                        "Dials *99*1*3# to jump directly to UPI ID prompt",
-                        "UPI ID '${target.vpa}' is copied to clipboard",
-                        "Long-press the text box and tap 'Paste'",
-                        "Enter ₹${formatAmountForMmi(amount)} and your UPI PIN"
+                        "Open the call to copy the upi id.",
+                        "Paste it into the prompt and check the recipient.",
+                        "Enter ₹${formatAmountForMmi(amount)} and follow the bank prompts."
                     )
                 )
             }
